@@ -1,6 +1,6 @@
 # 0005. All 42 repos public; true duplicates archived, others skipped
 
-- Status: Accepted
+- Status: Accepted, amended by 0011 (current solutions may be published once renamed)
 - Date: 2026-12-18
 - Deciders: Manuel
 
