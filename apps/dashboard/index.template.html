@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Demo board · manuel.software</title>
+<meta name="version" content="__VERSION__" data-sha="__SHA__">
+<meta name="description" content="Live status of every hosted docs and demo site: the version each one serves, CI on the default branch, the Pages deploy and open pull requests. Tracks GitHub, GitLab and self-hosted Forgejo or Gitea repos.">
+<link rel="canonical" href="__SITE_URL__/">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="favicon-light.svg" type="image/svg+xml" media="(prefers-color-scheme: light)">
+<link rel="icon" href="favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
+<link rel="manifest" href="manifest.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Demo board · manuel.software">
+<meta property="og:url" content="__SITE_URL__/">
+<meta property="og:title" content="Demo board: every site, its version and its PRs">
+<meta property="og:description" content="Which demo is live, which is behind, what CI says and which pull requests are open, across GitHub, GitLab and self-hosted Forgejo.">
+<meta property="og:image" content="__SITE_URL__/og.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Demo board: a list of repos with live versions, CI dots and open pull requests">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Demo board: every site, its version and its PRs">
+<meta name="twitter:description" content="Live versions, CI and open pull requests for every demo site, on any git host.">
+<meta name="twitter:image" content="__SITE_URL__/og.jpg">
+<meta name="twitter:image:alt" content="Demo board: a list of repos with live versions, CI dots and open pull requests">
+<meta name="author" content="Manuel Sousa">
+<meta name="theme-color" content="#f4f4f1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0a0a0b" media="(prefers-color-scheme: dark)">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Host+Grotesk:wght@400..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  /* manuel.software design system: one cobalt accent, hairlines not cards, no
+     shadows or gradients, 6px radius on buttons and inputs only. Light first. */
+  :root {
+    --bg: #f4f4f1; --fg: #0a0a0b; --muted: #ebebe6; --muted-fg: #55555e; --faint: #696970; --border: #dcdcd6;
+    --accent: #1d3fd8; --accent-fg: #f4f4f1; --input: #8c8c93;
+    --ok: #1a7f37; --warn: #9a6700; --bad: #cf222e;
+    --sans: "Host Grotesk", ui-sans-serif, system-ui, sans-serif; --mono: "JetBrains Mono", ui-monospace, monospace;
+    --pad-l: max(16px, env(safe-area-inset-left)); --pad-r: max(16px, env(safe-area-inset-right));
+    color-scheme: light;
+  }
+  .dark {
+    --bg: #0a0a0b; --fg: #f2f2f0; --muted: #141417; --muted-fg: #a1a1a8; --faint: #85858d; --border: #222226;
+    --accent: #7b93ff; --accent-fg: #0a0a0b; --input: #62626a;
+    --ok: #3fb950; --warn: #d29922; --bad: #f85149;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.45 var(--sans); -webkit-font-smoothing: antialiased; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { color: var(--accent); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .mono { font-family: var(--mono); font-size: 12px; }
+  .faint { color: var(--faint); }
+  [hidden] { display: none !important; }
+
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 0 var(--pad-r) max(32px, env(safe-area-inset-bottom)) var(--pad-l); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: max(14px, env(safe-area-inset-top)) 0 14px; border-bottom: 1px solid var(--border); }
+  .lockup { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -.02em; }
+  .lockup svg { height: 22px; width: auto; }
+  .mark-box { fill: none; stroke: var(--fg); } .mark-ink { fill: var(--fg); } .mark-cursor { fill: var(--accent); }
+  .tools { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  button { font: 500 14px var(--sans); color: var(--fg); background: transparent; border: 1px solid var(--border); border-radius: 6px; min-height: 40px; padding: 0 14px; cursor: pointer; touch-action: manipulation; }
+  button:hover { border-color: var(--input); }
+  button:disabled { opacity: .5; cursor: default; }
+  button.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+  button.ghost { border-color: transparent; }
+  button.icon { min-width: 40px; padding: 0; font-size: 18px; line-height: 1; }
+  button[aria-pressed="true"] { background: var(--muted); border-color: var(--input); }
+
+  .hero { padding: 28px 0 18px; display: grid; gap: 12px; }
+  .label { font-family: var(--mono); font-size: 12px; color: var(--muted-fg); }
+  .label b { color: var(--accent); font-weight: 400; }
+  h1 { margin: 0; font-size: clamp(30px, 7vw, 48px); line-height: .95; letter-spacing: -.045em; font-weight: 600; }
+  #summary { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 14px; color: var(--muted-fg); }
+  #summary b { color: var(--fg); font-weight: 600; font-variant-numeric: tabular-nums; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .bar .spacer { flex: 1; }
+  .count { font-family: var(--mono); font-size: 11px; margin-left: 4px; color: var(--muted-fg); }
+
+  .tone-ok, .tone-ok b { color: var(--ok) !important; }
+  .tone-warn, .tone-warn b { color: var(--warn) !important; }
+  .tone-bad, .tone-bad b { color: var(--bad) !important; }
+  .tone-muted { color: var(--faint); }
+
+  .repo { border-bottom: 1px solid var(--border); padding: 16px 0 12px; }
+  .repo[aria-busy] header h2::after { content: " ·"; color: var(--accent); animation: blink 1s infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .repo header { display: grid; grid-template-columns: minmax(160px, 1fr) auto auto; gap: 6px 16px; align-items: center; }
+  .repo .id { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+  .repo h2 { margin: 0; font-size: 18px; letter-spacing: -.02em; font-weight: 600; }
+  .state { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+  .site { display: inline-flex; gap: 8px; align-items: baseline; font-size: 13px; }
+  .site b { font-weight: 600; }
+  .site .mono { color: var(--muted-fg); }
+  .pill { display: inline-flex; align-items: center; gap: 2px; color: var(--muted-fg); }
+  .pill .mono { margin-left: 4px; }
+  .actions { display: flex; align-items: center; gap: 2px; justify-content: flex-end; }
+  .actions a { font-size: 14px; padding: 8px 10px; color: var(--accent); }
+
+  .ci { width: 16px; height: 16px; fill: none; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+  .ci-success { stroke: var(--ok); } .ci-failure { stroke: var(--bad); } .ci-pending { stroke: var(--warn); }
+  .ci-skipped, .ci-none { stroke: var(--faint); }
+  .more { font: 11px var(--mono); color: var(--faint); margin-left: 3px; }
+
+  .changes { list-style: none; margin: 10px 0 0; padding: 0; }
+  .change { display: grid; grid-template-columns: 18px 56px 104px 150px 40px 44px minmax(0, 1fr) 130px; gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--border); font-size: 14px; }
+  .change .mark { display: flex; }
+  .change .num { color: var(--accent); }
+  .change .review { font-size: 13px; }
+  .change[data-review="needs-review"] .review, .change[data-review="changes"] .review { color: var(--bad); }
+  .change[data-review="approved"] .review { color: var(--ok); }
+  .change[data-review="draft"] .review { color: var(--faint); }
+  .change .checks { display: flex; gap: 2px; align-items: center; overflow: hidden; }
+  .change .age, .change .comments { color: var(--muted-fg); display: inline-flex; gap: 4px; align-items: center; }
+  .change .comments svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 1.3; }
+  .change .title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .change .author { text-align: right; color: var(--muted-fg); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .error { color: var(--bad); font-size: 14px; margin: 10px 0 0; }
+  .repo > p.faint { margin: 10px 0 0; font-size: 14px; }
+  #empty { padding: 40px 0; color: var(--muted-fg); }
+
+  /* Phones first in spirit: rows become two lines, header stacks. */
+  @media (max-width: 760px) {
+    .repo header { grid-template-columns: 1fr auto; }
+    .state { grid-column: 1 / -1; grid-row: 2; }
+    .change { grid-template-columns: auto auto 1fr auto auto; grid-template-areas: "num review checks age comments" "title title title title title" "author author author author author"; gap: 2px 10px; padding: 10px 0; }
+    .change .mark { display: none; }
+    .change .num { grid-area: num; } .change .review { grid-area: review; } .change .checks { grid-area: checks; }
+    .change .age { grid-area: age; } .change .comments { grid-area: comments; }
+    .change .title { grid-area: title; white-space: normal; font-size: 15px; }
+    .change .author { grid-area: author; text-align: left; }
+    .tools .label-text { display: none; }
+  }
+  @media (pointer: coarse) { input, select, textarea { font-size: max(16px, 1em) !important; } button { min-height: 44px; } button.icon { min-width: 44px; } }
+
+  dialog { border: 1px solid var(--border); background: var(--bg); color: var(--fg); padding: 0; width: min(560px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); }
+  dialog::backdrop { background: rgba(10, 10, 11, .35); }
+  dialog form, dialog .body { display: grid; gap: 12px; padding: 20px; }
+  dialog h3 { margin: 0; font-size: 20px; letter-spacing: -.02em; }
+  dialog p { margin: 0; color: var(--muted-fg); font-size: 14px; }
+  label { display: grid; gap: 4px; font-size: 13px; color: var(--muted-fg); }
+  input, select, textarea { font: 14px var(--sans); color: var(--fg); background: var(--bg); border: 1px solid var(--input); border-radius: 6px; padding: 9px 10px; width: 100%; min-width: 0; }
+  textarea { font: 12px/1.4 var(--mono); min-height: 140px; resize: vertical; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+  #add-error, #settings-msg { color: var(--bad); min-height: 1em; }
+  #settings-msg { color: var(--muted-fg); }
+  #tokens { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  #tokens li { display: grid; grid-template-columns: minmax(90px, 160px) 1fr auto; gap: 8px; align-items: center; }
+  footer { padding: 24px 0 0; color: var(--faint); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="lockup" href="https://manuel.software" aria-label="manuel.software">
+      <svg aria-hidden="true" viewBox="0 0 106 56" xmlns="http://www.w3.org/2000/svg"><rect class="mark-box" x="1.5" y="1.5" width="103" height="53" stroke-width="3"/><path class="mark-ink" d="M17.95 30.35V28.25Q17.95 26.48 19.03 25.415Q20.11 24.35 21.85 24.35Q22.96 24.35 23.74 24.74Q24.52 25.13 25.075 25.715Q25.63 26.3 26.08 26.885Q26.53 27.47 27.01 27.86Q27.49 28.25 28.09 28.25Q28.78 28.25 29.14 27.83Q29.5 27.41 29.5 26.6V24.5H32.05V26.6Q32.05 28.34 30.985 29.42Q29.92 30.5 28.15 30.5Q27.04 30.5 26.26 30.11Q25.48 29.72 24.925 29.135Q24.37 28.55 23.92 27.965Q23.47 27.38 22.99 26.99Q22.51 26.6 21.91 26.6Q21.25 26.6 20.875 27.02Q20.5 27.44 20.5 28.25V30.35ZM36.85 41.3 47.5 13.1H50.35L39.7 41.3ZM55.75 36.05V33.44L65.05 28.88Q65.62 28.61 66.115 28.415Q66.61 28.22 66.85 28.16Q66.58 28.1 66.07 27.905Q65.56 27.71 65.05 27.44L55.75 22.85V20.15L68.65 26.6V29.6Z"/><rect class="mark-cursor" x="74.8" y="38" width="15" height="4"/></svg>
+      <span>manuel.software</span>
+    </a>
+    <div class="tools">
+      <button id="theme" class="ghost icon" aria-label="Dark mode" aria-pressed="false"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button>
+      <button id="settings-open" class="ghost"><span aria-hidden="true">⚙</span><span class="label-text"> Tokens &amp; sync</span></button>
+    </div>
+  </div>
+
+  <main>
+    <div class="hero">
+      <div class="label"><b>~/</b>status</div>
+      <h1>Demo board</h1>
+      <div id="summary" aria-live="polite"></div>
+    </div>
+    <div class="bar">
+      <button data-filter="all" aria-pressed="true">All</button>
+      <button data-filter="attention" aria-pressed="false">Needs attention<span class="count" id="attention-count">0</span></button>
+      <span class="spacer"></span>
+      <span id="updated" class="mono faint"></span>
+      <button id="refresh" aria-label="Refresh all">↻ Refresh</button>
+      <button id="add-open" class="primary">+ Add repo</button>
+    </div>
+    <div id="repos"></div>
+    <p id="empty" hidden>No repos yet. Add one from any GitHub, GitLab or Forgejo/Gitea server.</p>
+  </main>
+
+  <footer>
+    <span>Live state comes from each site's <span class="mono">version.json</span>. Tokens stay in this browser and go only to their own host.</span>
+    <span class="mono">__VERSION__</span>
+  </footer>
+</div>
+
+<dialog id="add" aria-labelledby="add-title">
+  <form id="add-form" method="dialog" novalidate>
+    <h3 id="add-title">Add a repo</h3>
+    <p>Any GitHub, GitLab or Forgejo/Gitea repo, public or private, hosted or self-hosted. Self-hosted servers must allow CORS for this page.</p>
+    <label>Repo URL<input name="url" type="url" inputmode="url" required autocomplete="off" spellcheck="false" placeholder="https://git.example.com/owner/name"></label>
+    <div class="row">
+      <label>Host type<select name="provider"><option value="auto">Detect</option><option value="github">GitHub / Enterprise</option><option value="gitlab">GitLab</option><option value="forgejo">Forgejo / Gitea</option></select></label>
+      <label>Name (optional)<input name="name" autocomplete="off"></label>
+    </div>
+    <label>Demo site URL (serves version.json)<input name="demo" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://owner.github.io/name/demo/"></label>
+    <label>Docs URL (optional)<input name="docs" type="url" inputmode="url" autocomplete="off" spellcheck="false"></label>
+    <label>Access token for this host (private repos, rate limits)<input name="token" type="password" autocomplete="off" spellcheck="false" placeholder="read-only token"></label>
+    <div id="add-error" role="alert"></div>
+    <div class="buttons"><button type="button" data-close>Cancel</button><button type="submit" class="primary">Add and check</button></div>
+  </form>
+</dialog>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <div class="body">
+    <h3 id="settings-title">Tokens &amp; sync</h3>
+    <p>One read-only token per host. They are stored in this browser only and sent only to that host's API. GitHub without a token allows 60 requests an hour, which covers about five repos.</p>
+    <ul id="tokens"></ul>
+    <div class="buttons"><button type="button" id="save-tokens" class="primary">Save tokens</button></div>
+    <label>Your repos as JSON (no tokens): copy to another device, or paste and import<textarea id="config" spellcheck="false"></textarea></label>
+    <div id="settings-msg" role="status"></div>
+    <div class="buttons"><button type="button" id="restore">Restore default repos</button><button type="button" id="copy">Copy</button><button type="button" id="import">Import</button><button type="button" data-close>Close</button></div>
+  </div>
+</dialog>
+
+<script>/*__APP__*/</script>
+</body>
+</html>

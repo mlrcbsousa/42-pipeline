@@ -1,0 +1,11 @@
+[
+  {
+    "out": "assets/og.jpg",
+    "path": "status",
+    "title": ["Every demo,", "its version", "and its PRs."],
+    "size": 76,
+    "meta": "GitHub · GitLab · Forgejo",
+    "image": "assets/screenshot.png",
+    "position": "left top"
+  }
+]
