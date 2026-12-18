@@ -57,6 +57,7 @@ and the lesson is folded into the task files it affects.
 - **Programs with `main` and `exit` also run as real C in the browser.** Export a `run(argc, argv)` that calls `main`, build argv in WebAssembly memory, import `exit` as a JS function that throws, collect fd 1/2 from `write`, and make a fresh instance per run (clean globals and heap, like a new process). push_swap is ~4.5 KB.
 - **Write the checker yourself** instead of relying on a provided binary (`checker_Mac` only runs on macOS): replay the program's output on a model, check the end state, and pin output budgets just above the current worst case so regressions fail. Also test every permutation of small inputs, it is cheap.
 - **Visualiser state bug to avoid**: when loading a new input, reset the replay model before seeking to 0, or a seek that is "already there" replays on stale state. Screenshot mid-run and check the counters add up.
+- **iOS zooms into focused fields under 16px** and leaves the page zoomed and shifted (Manuel hit it on the minishell terminal, 14px). Keep fields ≥ 16px on `pointer: coarse`; `templates/docs-fumadocs/web/e2e/mobile.spec.ts` fails on any field under 16px or sideways scroll. Selects count too (libft 15px, push_swap 13px). Fixed in minishell #54, libft #3, push_swap #3.
 - **Scrub template comments** that name the pipeline repo with a school name (`site.config.ts` header) when copying the docs template.
 - The docs template's `docs.spec.ts` asset check named cub3d's files; it now checks the preview cards, add the hero image per repo.
 
