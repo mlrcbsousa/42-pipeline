@@ -24,7 +24,11 @@ test("add form fields are 16px or larger @mobile", async ({ page }, info) => {
 test("PR titles wrap onto their own line on a phone @mobile", async ({ page }, info) => {
   test.skip(info.project.name === "desktop", "phones only");
   await page.goto("./");
-  const row = page.locator(".change").first();
-  const [num, title] = await Promise.all([row.locator(".num").boundingBox(), row.locator(".title").boundingBox()]);
-  expect(title!.y).toBeGreaterThan(num!.y + 4);
+  // Wait until every repo has loaded, so rows are not re-rendered while measured.
+  await expect(page.locator("#summary")).toContainText("4 open PRs");
+  await expect(page.locator(".repo[aria-busy]")).toHaveCount(0);
+  const gaps = await page.locator(".change").evaluateAll((rows) =>
+    rows.map((r) => r.querySelector(".title")!.getBoundingClientRect().top - r.querySelector(".num")!.getBoundingClientRect().top));
+  expect(gaps.length).toBe(4);
+  for (const g of gaps) expect(g).toBeGreaterThan(4);
 });
