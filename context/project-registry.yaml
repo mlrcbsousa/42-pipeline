@@ -92,7 +92,9 @@ projects:
     linear_branch: mlrcbsousa/man-21-push_swap
     featured: false
     order: 6
-    status: needs-audit
+    status: done
+    web_demo: web/
+    demo_url: https://mlrcbsousa.github.io/push_swap/demo/
 
   - slug: fract-ol
     name: fract-ol

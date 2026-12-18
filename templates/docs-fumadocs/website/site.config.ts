@@ -1,5 +1,5 @@
 // Per-repo settings. Everything else in website/ is the shared template from
-// 42-pipeline (templates/docs-fumadocs); keep repo-specific values here.
+// docs template (templates/docs-fumadocs in the pipeline repo); keep repo-specific values here.
 export const site = {
   name: "__NAME__",
   repo: "mlrcbsousa/__REPO__",
