@@ -80,6 +80,8 @@ The orchestrator runs the audit first, then only executes sub-tasks where gaps w
   templates/
     graphics/        # standard.mk, scripts/test.sh, scripts/screenshots.sh, CI + Pages workflows
     docs-fumadocs/   # Fumadocs docs site, link-preview cards, Playwright e2e, pages.yml (ADR 0010)
+  apps/
+    dashboard/       # demo board: live version, CI, Pages and open PRs of every site, any git host (ADR 0013)
   docker/
     minilibx/        # ghcr.io/mlrcbsousa/minilibx: MiniLibX + Xvfb + cc42 + mlx-shot
   context/
@@ -121,6 +123,12 @@ After running the pipeline on a repo, update `project-registry.yaml` status:
 - `docs-done` — documentation generated  
 - `blog-done` — blog post drafted  
 - `complete` — all pipeline tasks done  
+
+## Demo board
+
+[`apps/dashboard`](apps/dashboard/README.md) shows every docs and demo site with the version it serves,
+CI, the Pages deploy and open PRs. Repos with a `demo_url` in the registry are on it by default; add
+repos from GitHub, GitLab or self-hosted Forgejo/Gitea in the page.
 
 ## Decisions
 

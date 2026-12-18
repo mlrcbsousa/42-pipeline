@@ -6,7 +6,7 @@
 #   mlx: true            builds against MiniLibX; use docker/minilibx (task 07)
 #   screenshot_cmd: ...  mlx-shot command that renders docs/assets images
 #   web_demo: web/       folder of a browser port deployed to Pages (task 08)
-#   demo_url: ...        public URL of that demo
+#   demo_url: ...        public URL of that demo (must serve version.json; puts the repo on the demo board, ADR 0013)
 #   docs_url: ...        public URL of the docs site (GitHub Pages)
 #   bonus_cmd: ...       builds and tests the bonus part (task 10)
 #   source_flags: [...]  .c/.h fixes found by the audit; flagged, never patched by the pipeline

@@ -1,0 +1,86 @@
+name: Demo board
+
+# Builds apps/dashboard (the status board for every docs/demo site), tests it
+# with Playwright against mocked GitHub, GitLab and Forgejo APIs, deploys main
+# to GitHub Pages, then re-runs the tests on the live URL and checks that it
+# serves the commit that was just deployed.
+
+on:
+  push:
+    branches: [main]
+    paths: ["apps/dashboard/**", "context/project-registry.yaml", ".github/workflows/dashboard.yml"]
+  pull_request:
+    paths: ["apps/dashboard/**", "context/project-registry.yaml", ".github/workflows/dashboard.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dashboard-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: apps/dashboard
+
+jobs:
+  build:
+    name: Build and test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # git describe for the version stamp
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/dashboard/package-lock.json
+      - run: npm ci
+      - run: npx tsc --noEmit
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: apps/dashboard/playwright-report/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: apps/dashboard/dist/
+
+  deploy:
+    name: Deploy to GitHub Pages
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  live:
+    name: Playwright (live board)
+    needs: deploy
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: apps/dashboard/package-lock.json
+      - run: npm ci && npx playwright install --with-deps chromium
+      - env:
+          SITE_URL: ${{ needs.deploy.outputs.url }}
+          EXPECT_SHA: ${{ github.sha }}
+        run: npx playwright test
