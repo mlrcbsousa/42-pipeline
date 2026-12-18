@@ -48,39 +48,12 @@ Once identified, load the project's metadata (slug, name, category, tech, descri
 
 ## Step 1.5: Prepare Working Branch
 
-Look up `linear_issue` and `linear_branch` from the registry entry for this project.
+Do not wait for a human (ADR `docs/adr/0003`). Create the branch yourself:
 
-**If `linear_branch` is set** (e.g. `mlrcbsousa/man-18-printf`):
+- `linear_branch` set: `git checkout -b <linear_branch>` (or check it out if it exists).
+- `linear_branch` null: `git checkout -b claude/<slug>-pipeline` and list "create a Linear issue" under Manual Review Needed.
 
-Print this message for the human before making any changes:
-
-```
-## Branch Required
-
-Before I make any changes, please create and check out the Linear-tracked branch:
-
-  git checkout -b mlrcbsousa/man-XX-slug
-
-This ties all pipeline commits to Linear issue MAN-XX.
-Reply "branch ready" (or just continue) once you've done this — or tell me to skip if you're running a dry-run.
-```
-
-**If `linear_branch` is null** (e.g. philosophers, ft_containers, inception-of-things):
-
-Print this message instead:
-
-```
-## No Linear Issue Found
-
-This project has no Linear issue linked in the registry yet.
-Options:
-  1. Create a MAN-XX issue in Linear for this project, update project-registry.yaml, then re-run.
-  2. Continue without a Linear branch (commits land on current branch).
-
-Reply with the Linear issue ID (e.g. "MAN-82") to auto-set the branch name, or "continue" to proceed without one.
-```
-
-Wait for the human to confirm before proceeding to the audit.
+Push the branch and open a **draft PR** after the first commit. Continue straight to the audit.
 
 ## Step 2: Audit
 
@@ -106,7 +79,9 @@ Execute them in order:
 
 **Skip sub-tasks where the audit found no issues.** Don't fix what isn't broken.
 
-**Git writes:** Do **not** run `git commit`, `git push`, or other history-changing commands unless the human explicitly asked for them in this session. After each sub-task, list the changed files and a **suggested commit message** for the human to run locally.
+**Git writes (ADR 0003):** commit after each sub-task, push, and keep the draft PR updated. When verification passes (audit re-run clean, CI green, every Makefile target the README names works, docs build), mark the PR ready. Squash-merge it yourself only when the diff is low impact: docs/README, `docs/adr/`, `.gitignore`, deleting committed subject PDFs, CI/Pages workflows. Leave it open for Manuel when it touches source files (`.c .h .cpp .hpp .rs .py`), changes Makefile behaviour, needs a repo setting (Pages, visibility, archive), or any check fails.
+
+**Learnings loop:** after the run, add what you had to fix by hand to `context/learnings.md` and to the template or task that owns it, in a PR to this repo. Those PRs may auto-merge after verification, so the next repo's run starts from the improved pipeline.
 
 ## Step 4: Update Registry
 

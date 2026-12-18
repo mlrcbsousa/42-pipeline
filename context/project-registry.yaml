@@ -8,6 +8,9 @@
 #   demo_url: ...        public URL of that demo
 #   docs_url: ...        public URL of the docs site (GitHub Pages)
 #   source_flags: [...]  .c/.h fixes found by the audit; flagged, never patched by the pipeline
+# Other optional fields:
+#   upstream: owner/repo   original team repo when `repo` is a fork (ADR 0008)
+#   status: skip | archived  not a pipeline target (ADR 0005)
 #
 # See GITHUB-VERIFICATION.md for anonymous GitHub HTTP checks (404 may mean private).
 # Omitted from registry (no pipeline target): pipex, so_long, ft_irc (not done),
@@ -198,7 +201,8 @@ projects:
     name: webserv
     category: web
     tech: [C++, HTTP, Sockets]
-    repo: gleal42/webserv
+    repo: mlrcbsousa/webserv  # fork, ADR 0008
+    upstream: gleal42/webserv
     description: "HTTP/1.1 web server written in C++ — CGI, virtual hosts, file uploads"
     linear_issue: MAN-26
     linear_branch: mlrcbsousa/man-26-webserv
@@ -210,7 +214,8 @@ projects:
     name: ft_transcendence
     category: web
     tech: [TypeScript, NestJS, PostgreSQL, Docker]
-    repo: brhaka/42-transcendence
+    repo: mlrcbsousa/42-transcendence  # fork, ADR 0008
+    upstream: brhaka/42-transcendence
     description: "Full-stack web application — real-time multiplayer Pong with chat, auth, and matchmaking (group project)"
     linear_issue: MAN-29
     linear_branch: mlrcbsousa/man-29-transcendence
@@ -259,3 +264,30 @@ projects:
     featured: false
     order: 18
     status: needs-audit
+
+# Not pipeline targets (ADR 0001, 0005). Hygiene only: PDFs removed, true duplicates archived.
+skipped:
+  - repo: mlrcbsousa/42piscine
+    reason: "C Piscine reference; low value as a showcase"
+  - repo: mlrcbsousa/c02
+    reason: "single Piscine module; archive if identical to 42piscine/c02"
+  - repo: mlrcbsousa/c10
+    reason: "single Piscine module; archive if identical to 42piscine/c10"
+  - repo: mlrcbsousa/c11
+    reason: "single Piscine module; archive if identical to 42piscine/c11"
+  - repo: mlrcbsousa/c12
+    reason: "single Piscine module; archive if identical to 42piscine/c12"
+  - repo: mlrcbsousa/c13
+    reason: "single Piscine module; archive if identical to 42piscine/c13"
+  - repo: mlrcbsousa/_libft
+    reason: "legacy copy of libft; archive if a true duplicate"
+  - repo: mlrcbsousa/_containers
+    reason: "legacy copy of ft_containers; archive if a true duplicate"
+  - repo: mlrcbsousa/ft_containers.legacy
+    reason: "legacy copy of ft_containers; archive if a true duplicate"
+  - repo: mlrcbsousa/_inception
+    reason: "legacy copy of Inception; archive if a true duplicate"
+  - repo: mlrcbsousa/ft_color
+    reason: "2 files, no README; library candidate (ADR 0007)"
+  - repo: mlrcbsousa/42_Collaborative_resume
+    reason: "README only"
