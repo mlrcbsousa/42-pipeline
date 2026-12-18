@@ -8,6 +8,7 @@ and the lesson is folded into the task files it affects.
 | Repo | Date | PRs | Result |
 | --- | --- | --- | --- |
 | cub3d | 2026-12-18 | cub3d #19, #20, #21 | Docs site, CI in image, screenshots + GIF, `make docker` |
+| cub3d | 2026-12-18 | cub3d #22 | Render smoke tests for valid maps, committed screenshot; re-audit vs the standard |
 | fract-ol | 2026-12-18 | fract-ol #1, #2 | Full 01–08 run; WebGL demo at `/demo/`; reference for `templates/graphics/` |
 
 ## Build and CI (graphics)
@@ -17,6 +18,9 @@ and the lesson is folded into the task files it affects.
 - `fclean` must only delete the fetched `mlx/`, never `$(MLX_DIR)`. (task 07)
 - A CI job that uses the image fails until the image is published and the GHCR package is public. Merge 42-pipeline first.
 - MiniLibX windows have no `_NET_WM_PID`: find them by title (`mlx-shot -n`).
+- **Audit exit codes and no-display runs.** Re-audit found cub3d's usage exits 0 and fract-ol segfaults with no `DISPLAY` (unchecked `mlx_init()`). Both are source fixes: flag them, don't patch `.c` in a pipeline run. (task 01)
+- **Tests must render, not only validate.** Argument/map checks pass even when the window never opens. Start Xvfb in the test script and check each valid mode stays up for ~1.5 s; skip with a note when Xvfb is missing. (task 07)
+- **Commit the hero assets.** If `.gitignore` excludes `docs/assets/*.png`, the README image breaks on GitHub. Commit what CI renders. (task 07)
 - Test scripts sometimes call the binary with the wrong case (`./cub3d` vs `./cub3D`). Audit this.
 
 ## Docs sites and web demos
@@ -32,5 +36,7 @@ and the lesson is folded into the task files it affects.
 ## Process
 
 - Run the whole pipeline (01–08) in one PR per repo; a partial PR (only the demo) leaves the repo half-standard.
+- After a squash merge the work branch still holds the old commits. Restart it from `main` (`--force-with-lease`, it only holds merged history) before the next PR.
+- The session proxy blocks `repos/{o}/{r}/pages`, so the agent cannot even check whether Pages is enabled. Infer it from the deploy run's error.
 - Stacked PRs: when the base PR merges, retarget the next PR to `main` and merge `main` in.
 - Blog posts go to `mlrcbsousa/manuel.software` (`content/blog/<slug>.mdx`) with a project page (`content/projects/<slug>.mdx`) that links the docs site and demo. Don't invent first-person anecdotes; keep claims to what the code shows.
