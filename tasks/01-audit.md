@@ -69,6 +69,9 @@ Evaluate each area and mark as PASS, FAIL, or N/A:
 - [ ] Test scripts call the binary by its real `NAME` (case matters)
 - [ ] Standard targets exist: `run`, `test`, `screenshots`, `docker`, `docker-shots`, `docs`, `help` (see task 07 table)
 - [ ] `docs/assets/` has a PNG per mode and an interaction GIF, embedded in README and docs index
+- [ ] Exit codes: no args, bad args and invalid input exit non-zero (`./prog; echo $?`). Usage that exits 0 is a source fix to flag
+- [ ] Runs without a display: `env -u DISPLAY ./prog <valid args>` prints an error, not a segfault (`mlx_init()` returning NULL must be checked). Flag if not
+- [ ] `make test` also opens every valid mode/map on Xvfb and checks it stays up (render smoke), not only argument checks
 
 ### Web Demo (only if `web_demo` is set)
 

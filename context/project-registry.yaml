@@ -7,6 +7,7 @@
 #   web_demo: web/       folder of a browser port deployed to Pages (task 08)
 #   demo_url: ...        public URL of that demo
 #   docs_url: ...        public URL of the docs site (GitHub Pages)
+#   source_flags: [...]  .c/.h fixes found by the audit; flagged, never patched by the pipeline
 #
 # See GITHUB-VERIFICATION.md for anonymous GitHub HTTP checks (404 may mean private).
 # Omitted from registry (no pipeline target): pipex, so_long, ft_irc (not done),
@@ -101,6 +102,10 @@ projects:
     featured: false
     order: 7
     status: docs-done
+    source_flags:
+      - "hooks take t_app * instead of void * (needs -Wno-incompatible-pointer-types)"
+      - "mlx_init() not checked: segfault when DISPLAY is unset"
+      - "libft/ft_isfloat.c:61 over 80 columns (norminette)"
 
   - slug: philosophers
     name: Philosophers
@@ -140,6 +145,8 @@ projects:
     featured: true
     order: 10
     status: docs-done
+    source_flags:
+      - "usage() prints ./cub3d (binary is cub3D) and exits 0 for no or extra args"
 
   - slug: cpp-modules
     name: C++ Modules
