@@ -10,6 +10,8 @@ and the lesson is folded into the task files it affects.
 | cub3d | 2026-12-18 | cub3d #19, #20, #21 | Docs site, CI in image, screenshots + GIF, `make docker` |
 | cub3d | 2026-12-18 | cub3d #22 | Render smoke tests for valid maps, committed screenshot; re-audit vs the standard |
 | fract-ol | 2026-12-18 | fract-ol #1, #2 | Full 01–08 run; WebGL demo at `/demo/`; reference for `templates/graphics/` |
+| cub3d | 2026-12-18 | cub3d #24, #25 | Canvas raycaster demo at `/demo/`, Playwright on built + live site, Fumadocs docs, link previews |
+| fract-ol | 2026-12-18 | fract-ol #4 | Playwright, version stamp, share-link fix, Fumadocs docs, link previews |
 
 ## Build and CI (graphics)
 
@@ -25,13 +27,19 @@ and the lesson is folded into the task files it affects.
 
 ## Docs sites and web demos
 
-- **One Pages site per repo.** A repo has one GitHub Pages site, so docs and demo share it: MkDocs at `/`, the demo at `/demo/`. Two workflows that each deploy Pages overwrite each other; use one `pages.yml` that builds both into `site/`. (task 08)
+- **One Pages site per repo.** A repo has one GitHub Pages site, so docs and demo share it: docs at `/`, the demo at `/demo/`. Two workflows that each deploy Pages overwrite each other; use one `pages.yml` that builds both into `site/`. (task 08)
 - **Pages is off by default** and the agent cannot turn it on. The first deploy fails with "Ensure GitHub Pages has been enabled". Tell the human up front: Settings > Pages > Source: GitHub Actions, then re-run the deploy. Do it before merging, not after.
-- **Relative links inside MkDocs**: with directory URLs, a page at `/web/` must link `../demo/`, not `demo/`. Set `validation.links.unrecognized_links: ignore` so links to the non-MkDocs `/demo/` pass `--strict`.
+- **Links out of the docs app** (`/demo/`, `assets/*`) must be plain `<a>` tags with the base path, not Next `Link`, or the router 404s on them. The template's `StaticLink` MDX component does this.
 - **Screenshots from the real binary**, rendered in CI with `mlx-shot`, beat hand-made images: they prove the build works and stay current. Commit them to `docs/assets/` so the README renders on GitHub too.
 - **Demo as one HTML file** (esbuild bundle inlined) works on Pages, as a Claude artifact preview, and offline. Inside a Claude artifact, downloads need the `downloads` capability; the code falls back to `<a download>` elsewhere.
 - **Port, don't emulate**: one WebGL fragment shader replaced the C pixel loop at 60 fps. Match the C version first (formulas, colours, axis flips, keys), then add browser extras (pinch, capture, shareable URL).
 - **Make `r` reset everything** (view, palette, iterations, parameters), not only the view; users expect it.
+
+- **Docs stack is Fumadocs** (ADR 0010, supersedes VitePress/MkDocs): Next static export, `trailingSlash`, `basePath` from `DOCS_BASE_PATH`, static Orama search at `${base}/api/search`. Pitfalls: `editOnGithub` is not a `DocsPage` prop (render the link yourself); Mermaid labels overlap unless rendering waits for `document.fonts.ready` and uses the body font; the page title is `h1.text-[1.75em]`; heading anchors must inherit colour.
+- **Link previews are part of the standard.** A shared link with no image looks broken in WhatsApp, Slack, X, LinkedIn, iMessage and Discord. Every page and the demo need `og:title/description/url/image` (absolute URL), `og:image:width/height/alt`, `twitter:card=summary_large_image`, canonical, favicons, apple-touch-icon and theme colour. Cards are 1200x630 JPEG under 600 KB (WhatsApp drops larger ones), rendered once with `web/scripts/og.mjs` and committed. `e2e/meta.spec.ts` checks all of it.
+- **Test where you deploy.** Serve the built site under the real base path locally (`.serve/<repo>` symlink) so Playwright catches base-path bugs before Pages does. After deploy, run the same suite with `SITE_URL` against the live site and compare `version.json` with the commit SHA.
+- **Playwright CI runs on ubuntu-24.04.** It does not support the 26.04 runners yet.
+- **No school names in titles, cards or preview text** (ADR 0011). Keep `basePath` and `SITE_URL` configurable so the rename needs no code change.
 
 ## Process
 
@@ -39,4 +47,6 @@ and the lesson is folded into the task files it affects.
 - After a squash merge the work branch still holds the old commits. Restart it from `main` (`--force-with-lease`, it only holds merged history) before the next PR.
 - The session proxy blocks `repos/{o}/{r}/pages`, so the agent cannot even check whether Pages is enabled. Infer it from the deploy run's error.
 - Stacked PRs: when the base PR merges, retarget the next PR to `main` and merge `main` in.
+- **Manuel merges fast.** Commits pushed after a merge are lost from the PR: check the PR state before pushing, and open a new PR from the restarted branch when it already merged.
+- **"Remember" means bake it into the harness** (42-pipeline tasks, templates, learnings and the private harness), not only a note.
 - Blog posts go to `mlrcbsousa/manuel.software` (`content/blog/<slug>.mdx`) with a project page (`content/projects/<slug>.mdx`) that links the docs site and demo. Don't invent first-person anecdotes; keep claims to what the code shows.

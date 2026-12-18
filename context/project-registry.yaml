@@ -107,7 +107,6 @@ projects:
     status: docs-done
     source_flags:
       - "hooks take t_app * instead of void * (needs -Wno-incompatible-pointer-types)"
-      - "mlx_init() not checked: segfault when DISPLAY is unset"
       - "libft/ft_isfloat.c:61 over 80 columns (norminette)"
 
   - slug: philosophers
@@ -144,12 +143,12 @@ projects:
     linear_branch: mlrcbsousa/man-28-cubed
     mlx: true
     screenshot_cmd: 'mlx-shot docs/assets/screenshot.png -- ./cub3D assets/maps/example.cub'
+    web_demo: web/
     docs_url: https://mlrcbsousa.github.io/cub3d/
+    demo_url: https://mlrcbsousa.github.io/cub3d/demo/
     featured: true
     order: 10
     status: docs-done
-    source_flags:
-      - "usage() prints ./cub3d (binary is cub3D) and exits 0 for no or extra args"
 
   - slug: cpp-modules
     name: C++ Modules

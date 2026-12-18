@@ -1,6 +1,6 @@
 # 0002. Docs sites use VitePress (Vue 3, Bun, TypeScript)
 
-- Status: Accepted (supersedes the MkDocs Material choice in `templates/graphics/mkdocs.yml`)
+- Status: Superseded by [0010](0010-fumadocs-docs-sites.md) (originally superseded the MkDocs Material choice in `templates/graphics/mkdocs.yml`)
 - Date: 2026-12-18
 - Deciders: Manuel
 

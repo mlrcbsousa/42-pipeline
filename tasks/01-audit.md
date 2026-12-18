@@ -53,12 +53,16 @@ Evaluate each area and mark as PASS, FAIL, or N/A:
 - [ ] Has architecture or design overview
 - [ ] Has function/module reference (for library projects)
 - [ ] Has usage guide with examples
+- [ ] Docs site is the Fumadocs template (ADR 0010), not MkDocs/VitePress; every page has a `description`
+- [ ] Link previews: `og:title`, `og:description`, absolute `og:image` (1200×630, < 600 KB), `twitter:card=summary_large_image`, canonical, icons on every page and the demo (`make e2e` runs `meta.spec.ts`)
+- [ ] No school names in titles, descriptions, preview cards (ADR 0011)
 
 ### CI/CD
 
 - [ ] `.github/workflows/` directory exists
 - [ ] Has build/test workflow
 - [ ] Has docs deployment workflow (GitHub Pages)
+- [ ] Pages workflow runs Playwright on the built site (PRs) and on the live site after deploy
 
 ### Graphics (only `category: graphics`)
 

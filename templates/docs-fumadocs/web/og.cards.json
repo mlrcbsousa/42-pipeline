@@ -1,0 +1,18 @@
+[
+  {
+    "out": "../docs/assets/og.jpg",
+    "path": "__REPO__",
+    "title": ["A short headline", "that ends with a full stop."],
+    "meta": "C · MiniLibX · one-line summary",
+    "image": "../docs/assets/screenshot.png",
+    "position": "60% center"
+  },
+  {
+    "out": "../docs/assets/og-demo.jpg",
+    "path": "__REPO__/demo",
+    "title": ["__NAME__ in", "the browser."],
+    "meta": "What you can do · TypeScript port",
+    "image": "../docs/assets/web-demo.png",
+    "position": "65% 40%"
+  }
+]
