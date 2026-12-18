@@ -76,6 +76,7 @@ Execute them in order:
 | No CI/CD or GitHub Pages setup | `tasks/06-deploy.md` |
 | `category: graphics` and no headless build/screenshots | `tasks/07-graphics.md` |
 | `web_demo` set in the registry and no `web/` or Pages demo | `tasks/08-web-demo.md` |
+| Repo meets the standard and has bonuses, library candidates or demo extensions left | `tasks/10-extend.md` |
 | Project submitted and still named or described as a 42 project | `tasks/09-publish.md` (run last) |
 
 **Skip sub-tasks where the audit found no issues.** Don't fix what isn't broken.
