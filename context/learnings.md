@@ -12,6 +12,7 @@ and the lesson is folded into the task files it affects.
 | fract-ol | 2026-12-18 | fract-ol #1, #2 | Full 01–08 run; WebGL demo at `/demo/`; reference for `templates/graphics/` |
 | cub3d | 2026-12-18 | cub3d #24, #25 | Canvas raycaster demo at `/demo/`, Playwright on built + live site, Fumadocs docs, link previews |
 | libft | 2026-12-18 | libft #2 | Tests vs glibc under ASan+UBSan, real C in a WebAssembly playground (clang wasm32, no emscripten), Fumadocs, CI |
+| push_swap | 2026-12-18 | push_swap #2 | Replaying checker in Python (all orders of 2-5, random 100/500 with move budgets) under ASan, real C program in a WebAssembly visualiser, Fumadocs, CI |
 | minishell | 2026-12-18 | minishell #51 | Browser terminal (TS port of lexer/parser/executor + parse view), pty bash-comparison tests, Fumadocs, CI |
 | fract-ol | 2026-12-18 | fract-ol #4 | Playwright, version stamp, share-link fix, Fumadocs docs, link previews |
 
@@ -53,6 +54,10 @@ and the lesson is folded into the task files it affects.
 - **Test libraries against libc under sanitizers.** Compare every function with glibc on edge cases (each ctype value, each byte of the buffer, overlap, sizes around the length) and build with `-fsanitize=address,undefined`. ASan caught an out-of-bounds read that passed every value check.
 - **Check the default branch** (`master` in older repos) before opening PRs and in `pages.yml` triggers and deploy conditions.
 - **Clean `.gitignore`**: old repos may list local files; replace with build outputs.
+- **Programs with `main` and `exit` also run as real C in the browser.** Export a `run(argc, argv)` that calls `main`, build argv in WebAssembly memory, import `exit` as a JS function that throws, collect fd 1/2 from `write`, and make a fresh instance per run (clean globals and heap, like a new process). push_swap is ~4.5 KB.
+- **Write the checker yourself** instead of relying on a provided binary (`checker_Mac` only runs on macOS): replay the program's output on a model, check the end state, and pin output budgets just above the current worst case so regressions fail. Also test every permutation of small inputs, it is cheap.
+- **Visualiser state bug to avoid**: when loading a new input, reset the replay model before seeking to 0, or a seek that is "already there" replays on stale state. Screenshot mid-run and check the counters add up.
+- **Scrub template comments** that name the pipeline repo with a school name (`site.config.ts` header) when copying the docs template.
 - The docs template's `docs.spec.ts` asset check named cub3d's files; it now checks the preview cards, add the hero image per repo.
 
 ## Process
