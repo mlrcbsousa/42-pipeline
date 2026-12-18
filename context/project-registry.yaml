@@ -270,23 +270,23 @@ skipped:
   - repo: mlrcbsousa/42piscine
     reason: "C Piscine reference; low value as a showcase"
   - repo: mlrcbsousa/c02
-    reason: "single Piscine module; archive if identical to 42piscine/c02"
+    reason: "4 files differ from 42piscine/c02; skip"
   - repo: mlrcbsousa/c10
-    reason: "single Piscine module; archive if identical to 42piscine/c10"
+    reason: "same content as 42piscine/c10 but 3 headers in another folder; skip"
   - repo: mlrcbsousa/c11
-    reason: "single Piscine module; archive if identical to 42piscine/c11"
+    status: archive  # true duplicate of 42piscine/c11; archive pending (needs admin token)
   - repo: mlrcbsousa/c12
-    reason: "single Piscine module; archive if identical to 42piscine/c12"
+    status: archive  # true duplicate of 42piscine/c12; archive pending (needs admin token)
   - repo: mlrcbsousa/c13
-    reason: "single Piscine module; archive if identical to 42piscine/c13"
+    status: archive  # true duplicate of 42piscine/c13; archive pending (needs admin token)
   - repo: mlrcbsousa/_libft
-    reason: "legacy copy of libft; archive if a true duplicate"
+    reason: "shared libft source (79 functions), not a duplicate; library repo per ADR 0007"
   - repo: mlrcbsousa/_containers
-    reason: "legacy copy of ft_containers; archive if a true duplicate"
+    reason: "older ft_containers attempt; code differs; skip"
   - repo: mlrcbsousa/ft_containers.legacy
-    reason: "legacy copy of ft_containers; archive if a true duplicate"
+    reason: "older ft_containers attempt; code differs; skip"
   - repo: mlrcbsousa/_inception
-    reason: "legacy copy of Inception; archive if a true duplicate"
+    reason: "older Inception attempt; code differs; private: srcs/.env committed"
   - repo: mlrcbsousa/ft_color
     reason: "2 files, no README; library candidate (ADR 0007)"
   - repo: mlrcbsousa/42_Collaborative_resume
