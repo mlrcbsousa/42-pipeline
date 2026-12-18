@@ -11,6 +11,7 @@ and the lesson is folded into the task files it affects.
 | cub3d | 2026-12-18 | cub3d #22 | Render smoke tests for valid maps, committed screenshot; re-audit vs the standard |
 | fract-ol | 2026-12-18 | fract-ol #1, #2 | Full 01–08 run; WebGL demo at `/demo/`; reference for `templates/graphics/` |
 | cub3d | 2026-12-18 | cub3d #24, #25 | Canvas raycaster demo at `/demo/`, Playwright on built + live site, Fumadocs docs, link previews |
+| libft | 2026-12-18 | libft #2 | Tests vs glibc under ASan+UBSan, real C in a WebAssembly playground (clang wasm32, no emscripten), Fumadocs, CI |
 | minishell | 2026-12-18 | minishell #51 | Browser terminal (TS port of lexer/parser/executor + parse view), pty bash-comparison tests, Fumadocs, CI |
 | fract-ol | 2026-12-18 | fract-ol #4 | Playwright, version stamp, share-link fix, Fumadocs docs, link previews |
 
@@ -48,6 +49,10 @@ and the lesson is folded into the task files it affects.
 - **Test shells at the prompt, not by piping stdin.** A shell behaves differently without a terminal (stdio buffering, termios errors). `tests/pty_run.py` types each line into a pseudo-terminal and waits for the prompt; `tests/run.sh` compares stdout and exit code with bash. Drop the shell's own `name: ...` error lines, since a pty merges stderr.
 - **Keep failing comparison tests red** and hand the bugs to a fix thread; rebase the pipeline PR on the fix instead of skipping cases.
 - **Browser demo for a CLI = a port plus a teaching view.** A shell can't fork in the browser: port the lexer and parser faithfully, simulate programs in `/bin` over an in-memory file system (still found through `$PATH`), and show what the C code builds (tokens, syntax tree). Share links replay commands from the URL hash.
+- **Libraries: run the real C in the browser.** When the code needs only malloc/free/write, `clang --target=wasm32 -nostdlib -ffreestanding` plus stub headers and a 60-line runtime (first-fit malloc with a live-block counter, write imported from JS) gives ~6 KB of WebAssembly. No emscripten. Export the function table for callbacks; JS asks C for function pointers by number.
+- **Test libraries against libc under sanitizers.** Compare every function with glibc on edge cases (each ctype value, each byte of the buffer, overlap, sizes around the length) and build with `-fsanitize=address,undefined`. ASan caught an out-of-bounds read that passed every value check.
+- **Check the default branch** (`master` in older repos) before opening PRs and in `pages.yml` triggers and deploy conditions.
+- **Clean `.gitignore`**: old repos may list local files; replace with build outputs.
 - The docs template's `docs.spec.ts` asset check named cub3d's files; it now checks the preview cards, add the hero image per repo.
 
 ## Process

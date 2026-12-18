@@ -27,7 +27,10 @@ projects:
     linear_branch: mlrcbsousa/man-17-libft
     featured: false
     order: 1
-    status: needs-audit
+    status: done
+    default_branch: master
+    web_demo: web/
+    demo_url: https://mlrcbsousa.github.io/libft/demo/
 
   - slug: ft_printf
     name: ft_printf
@@ -131,7 +134,9 @@ projects:
     linear_branch: mlrcbsousa/man-24-minishell
     featured: true
     order: 9
-    status: needs-audit
+    status: done
+    web_demo: web/
+    demo_url: https://mlrcbsousa.github.io/minishell/demo/
 
   - slug: cub3d
     name: cub3D
