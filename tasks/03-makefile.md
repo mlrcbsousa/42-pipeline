@@ -56,6 +56,12 @@ The Makefile must not relink. Verify by:
 
 This is achieved by using proper prerequisite rules (`.o` depends on `.c` and `.h` files).
 
+## Graphics projects
+
+For `category: graphics`, also merge `templates/graphics/standard.mk`
+(pinned MiniLibX, `MLX_DIR ?=`, `run`, `test`, `screenshots`, `docker`,
+`docker-shots`, `docs`, `help`). Details in `tasks/07-graphics.md`.
+
 ## Extra Targets (Add These)
 
 ### `docs` (if docs/ exists or will be created)

@@ -18,6 +18,23 @@ Skip this task for every other category.
   (`-k "w w Right"`) and mouse buttons (`-c "4@500,500"`, 4 = scroll up).
 - norminette, valgrind, clang, ffmpeg, ImageMagick, xdotool.
 
+## The standard (every graphics repo ends up with this)
+
+| Piece | Requirement | Template |
+| --- | --- | --- |
+| Build | `make` works on a clean Linux clone: pinned MiniLibX fetch, `MLX_DIR ?=`, `-std=gnu17` | `templates/graphics/standard.mk` |
+| Docker | `make docker` builds and tests in `ghcr.io/mlrcbsousa/minilibx`; `make docker-shots` renders the images | `standard.mk` |
+| Tests | `make test` runs `scripts/test.sh`: bad arguments print usage and exit non-zero; each mode opens and draws on Xvfb | `templates/graphics/scripts/test.sh` |
+| Screenshots | `make screenshots` runs `scripts/screenshots.sh` with `mlx-shot`: PNG per mode + one GIF of interaction, committed to `docs/assets/` | `templates/graphics/scripts/screenshots.sh` |
+| Other targets | `make run`, `make help`, `make docs`; `fclean` removes only the fetched `mlx/` | `standard.mk` |
+| Docs | MkDocs Material site: index (hero GIF + screenshot table), usage, architecture, development | `templates/graphics/mkdocs.yml` |
+| README | Hero GIF, screenshot table, links to docs and demo, targets table | task 02 |
+| CI | `ci.yml` in the image: build, no relink, norminette, `make test`, `make screenshots`, upload artifact | `templates/graphics/.github/workflows/ci.yml` |
+| Pages | `pages.yml`: docs at `/`, browser demo at `/demo/` (task 08) | `templates/graphics/.github/workflows/pages.yml` |
+
+Reference implementations: `mlrcbsousa/fract-ol` (all of it, plus the demo) and
+`mlrcbsousa/cub3d`. Copy the templates, then adapt arguments, keys and paths.
+
 ## Context Needed
 
 ```bash
