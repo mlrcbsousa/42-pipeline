@@ -18,6 +18,7 @@ All paths below are relative to `PIPELINE_HOME`:
 Read these context files before doing anything else:
 
 1. `context/project-registry.yaml` — find this repo in the registry
+1. `context/learnings.md` — lessons from earlier runs; apply them
 2. `context/42-school-conventions.md` — 42 School norms and standards
 
 If the current repo is not in the project registry, stop and report:

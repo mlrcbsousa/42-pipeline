@@ -67,6 +67,8 @@ Evaluate each area and mark as PASS, FAIL, or N/A:
 - [ ] CI renders a screenshot headless; docs embed real screenshots or a GIF
 - [ ] `fclean` cannot delete a MiniLibX it did not fetch
 - [ ] Test scripts call the binary by its real `NAME` (case matters)
+- [ ] Standard targets exist: `run`, `test`, `screenshots`, `docker`, `docker-shots`, `docs`, `help` (see task 07 table)
+- [ ] `docs/assets/` has a PNG per mode and an interaction GIF, embedded in README and docs index
 
 ### Web Demo (only if `web_demo` is set)
 
