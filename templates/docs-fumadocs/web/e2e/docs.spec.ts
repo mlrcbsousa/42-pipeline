@@ -21,8 +21,8 @@ test.describe("docs site", () => {
     expect((await request.get(url)).status()).toBe(200);
   });
 
-  test("hero GIF and screenshot are served", async ({ request }) => {
-    for (const asset of ["assets/demo.gif", "assets/screenshot.png"])
+  test("hero image and preview cards are served", async ({ request }) => {
+    for (const asset of ["assets/og.jpg", "assets/og-demo.jpg"] // add the hero image (demo.gif, screenshot.png, ...))
       expect((await request.get(asset)).status(), asset).toBe(200);
   });
 });

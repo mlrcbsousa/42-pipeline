@@ -11,6 +11,7 @@ and the lesson is folded into the task files it affects.
 | cub3d | 2026-12-18 | cub3d #22 | Render smoke tests for valid maps, committed screenshot; re-audit vs the standard |
 | fract-ol | 2026-12-18 | fract-ol #1, #2 | Full 01–08 run; WebGL demo at `/demo/`; reference for `templates/graphics/` |
 | cub3d | 2026-12-18 | cub3d #24, #25 | Canvas raycaster demo at `/demo/`, Playwright on built + live site, Fumadocs docs, link previews |
+| minishell | 2026-12-18 | minishell #51 | Browser terminal (TS port of lexer/parser/executor + parse view), pty bash-comparison tests, Fumadocs, CI |
 | fract-ol | 2026-12-18 | fract-ol #4 | Playwright, version stamp, share-link fix, Fumadocs docs, link previews |
 
 ## Build and CI (graphics)
@@ -40,6 +41,14 @@ and the lesson is folded into the task files it affects.
 - **Test where you deploy.** Serve the built site under the real base path locally (`.serve/<repo>` symlink) so Playwright catches base-path bugs before Pages does. After deploy, run the same suite with `SITE_URL` against the live site and compare `version.json` with the commit SHA.
 - **Playwright CI runs on ubuntu-24.04.** It does not support the 26.04 runners yet.
 - **No school names in titles, cards or preview text** (ADR 0011). Keep `basePath` and `SITE_URL` configurable so the rename needs no code change.
+
+## Non-graphics projects (minishell and after)
+
+- **Old C builds break on current GCC in three ways**: C23 default (`-std=gnu17`), `-fno-common` default (globals defined in headers: `-fcommon`), and new `-Werror` warnings. Fix in the Makefile, flag the source fixes.
+- **Test shells at the prompt, not by piping stdin.** A shell behaves differently without a terminal (stdio buffering, termios errors). `tests/pty_run.py` types each line into a pseudo-terminal and waits for the prompt; `tests/run.sh` compares stdout and exit code with bash. Drop the shell's own `name: ...` error lines, since a pty merges stderr.
+- **Keep failing comparison tests red** and hand the bugs to a fix thread; rebase the pipeline PR on the fix instead of skipping cases.
+- **Browser demo for a CLI = a port plus a teaching view.** A shell can't fork in the browser: port the lexer and parser faithfully, simulate programs in `/bin` over an in-memory file system (still found through `$PATH`), and show what the C code builds (tokens, syntax tree). Share links replay commands from the URL hash.
+- The docs template's `docs.spec.ts` asset check named cub3d's files; it now checks the preview cards, add the hero image per repo.
 
 ## Process
 
