@@ -62,3 +62,11 @@ and the lesson is folded into the task files it affects.
 - **Grep for leftover school mentions after a docs migration**: README badges, "Made at", platform notes. `grep -rnI "42 \|school" README.md docs`.
 - **"Remember" means bake it into the harness** (42-pipeline tasks, templates, learnings and the private harness), not only a note.
 - Blog posts go to `mlrcbsousa/manuel.software` (`content/blog/<slug>.mdx`) with a project page (`content/projects/<slug>.mdx`) that links the docs site and demo. Don't invent first-person anecdotes; keep claims to what the code shows.
+
+## Extend (task 10)
+
+- **Sharp snapshots** come from re-rendering at a bigger backing size through the demo's own draw function, not from `toBlob` on the screen buffer. WebGL needs `preserveDrawingBuffer: true` for `toBlob` after a draw. (canvas-capture-share)
+- **Record MP4 first**: WhatsApp, Instagram and iOS don't play WebM. Chromium 126+ and Safari record `video/mp4;codecs=avc1`.
+- **No auto-download on capture**: on phones it dumps files into Downloads. Show a sheet with Share (file), Save and links instead.
+- **Every key needs a button** on a phone. Test with the Pixel 7 project tagged `@mobile`; a wrapping toolbar beats a sideways-scrolling one, because hidden buttons are never found.
+- **Hover features need a touch mode**: Julia "follow the mouse" becomes "one finger drags the constant" while Follow is on.
