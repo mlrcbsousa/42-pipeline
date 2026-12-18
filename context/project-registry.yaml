@@ -6,6 +6,7 @@
 #   screenshot_cmd: ...  mlx-shot command that renders docs/assets images
 #   web_demo: web/       folder of a browser port deployed to Pages (task 08)
 #   demo_url: ...        public URL of that demo
+#   docs_url: ...        public URL of the docs site (GitHub Pages)
 #
 # See GITHUB-VERIFICATION.md for anonymous GitHub HTTP checks (404 may mean private).
 # Omitted from registry (no pipeline target): pipex, so_long, ft_irc (not done),
@@ -95,10 +96,11 @@ projects:
     mlx: true
     screenshot_cmd: 'mlx-shot -s 1000x1000 docs/assets/mandelbrot.png -- ./fractol Mandelbrot'
     web_demo: web/
-    demo_url: https://mlrcbsousa.github.io/fract-ol/
+    docs_url: https://mlrcbsousa.github.io/fract-ol/
+    demo_url: https://mlrcbsousa.github.io/fract-ol/demo/
     featured: false
     order: 7
-    status: needs-audit
+    status: docs-done
 
   - slug: philosophers
     name: Philosophers
@@ -134,9 +136,10 @@ projects:
     linear_branch: mlrcbsousa/man-28-cubed
     mlx: true
     screenshot_cmd: 'mlx-shot docs/assets/screenshot.png -- ./cub3D assets/maps/example.cub'
+    docs_url: https://mlrcbsousa.github.io/cub3d/
     featured: true
     order: 10
-    status: needs-audit
+    status: docs-done
 
   - slug: cpp-modules
     name: C++ Modules
