@@ -60,6 +60,19 @@ Evaluate each area and mark as PASS, FAIL, or N/A:
 - [ ] Has build/test workflow
 - [ ] Has docs deployment workflow (GitHub Pages)
 
+### Graphics (only `category: graphics`)
+
+- [ ] Clean clone builds without a vendored MiniLibX (`make` in `ghcr.io/mlrcbsousa/minilibx`)
+- [ ] Builds with GCC 15 (`-std=gnu17`) or flag source fixes needed
+- [ ] CI renders a screenshot headless; docs embed real screenshots or a GIF
+- [ ] `fclean` cannot delete a MiniLibX it did not fetch
+- [ ] Test scripts call the binary by its real `NAME` (case matters)
+
+### Web Demo (only if `web_demo` is set)
+
+- [ ] `web/` exists and `npm run build` passes
+- [ ] Pages workflow deploys it; README links it
+
 ### Git Hygiene
 
 - [ ] `.gitignore` exists
@@ -93,7 +106,10 @@ Git:          [PASS|FAIL] — [brief note]
 Blog Post:    [PASS|FAIL] — [brief note]
 Project Page: [PASS|FAIL] — [brief note]
 
-Sub-tasks needed: [list of 02-06 numbers]
+Graphics:     [PASS|FAIL|N/A] — [brief note]
+Web Demo:     [PASS|FAIL|N/A] — [brief note]
+
+Sub-tasks needed: [list of 02-08 numbers]
 ```
 
 This output drives the orchestrator's decision about which sub-tasks to run.

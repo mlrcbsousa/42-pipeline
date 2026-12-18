@@ -62,7 +62,9 @@ orchestrator.md
   ├── 03-makefile.md   → Standardizes Makefile targets and flags
   ├── 04-docs.md       → Generates docs/ folder (architecture, API, usage)
   ├── 05-blog-post.md  → Drafts blog post MDX for manuel.software
-  └── 06-deploy.md     → Sets up GitHub Actions CI + docs deployment
+  ├── 06-deploy.md     → Sets up GitHub Actions CI + docs deployment
+  ├── 07-graphics.md   → MiniLibX projects: build in the shared image, headless screenshots
+  └── 08-web-demo.md   → Browser port (TypeScript/WebGL) deployed to GitHub Pages
 ```
 
 The orchestrator runs the audit first, then only executes sub-tasks where gaps were found.
@@ -74,7 +76,9 @@ The orchestrator runs the audit first, then only executes sub-tasks where gaps w
   README.md
   orchestrator.md
   tasks/
-    01-audit.md … 06-deploy.md
+    01-audit.md … 08-web-demo.md
+  docker/
+    minilibx/        # ghcr.io/mlrcbsousa/minilibx: MiniLibX + Xvfb + cc42 + mlx-shot
   context/
     42-school-conventions.md
     project-registry.yaml
@@ -92,6 +96,8 @@ The orchestrator runs the audit first, then only executes sub-tasks where gaps w
 | 04-docs | `docs/*.md` | Human reviews/commits |
 | 05-blog-post | `content/blog/<slug>.mdx` in **site** repo | Human review required |
 | 06-deploy | `.github/workflows/*`, `.gitignore` | Human reviews/commits |
+| 07-graphics | `Makefile` MiniLibX fetch, CI in image, `docs/assets/*` | Human reviews/commits |
+| 08-web-demo | `web/`, `.github/workflows/pages.yml`, README link | Human reviews/commits |
 
 Agents should **not** run `git commit` / `git push` unless the human explicitly asked in that session.
 
