@@ -101,13 +101,13 @@ The orchestrator runs the audit first, then only executes sub-tasks where gaps w
 | 07-graphics | `Makefile` MiniLibX fetch, CI in image, `docs/assets/*` | Human reviews/commits |
 | 08-web-demo | `web/`, `.github/workflows/pages.yml`, README link | Human reviews/commits |
 
-Agents should **not** run `git commit` / `git push` unless the human explicitly asked in that session.
+Agents create the branch, commit, push and open a draft PR without waiting, and squash-merge low-impact PRs once verification and CI pass (see `docs/adr/0003-autonomous-draft-prs-and-auto-merge.md`). Source-code changes and repo settings stay with Manuel.
 
 ## Batch Execution
 
 1. Open each project repo in a separate Claude Code session  
 2. Paste the mobile prompt (above) in each  
-3. Each session runs independently — produce file changes; **you** commit after review  
+3. Each session runs independently and ends with a PR (merged when low impact, else left for review)  
 4. Review blog post drafts before publishing  
 
 ## Updating the Registry
@@ -120,6 +120,10 @@ After running the pipeline on a repo, update `project-registry.yaml` status:
 - `docs-done` — documentation generated  
 - `blog-done` — blog post drafted  
 - `complete` — all pipeline tasks done  
+
+## Decisions
+
+Architecture decisions live in [`docs/adr/`](docs/adr/README.md). Plans for a project repo go into that repo as an ADR PR.
 
 ## Safety
 
