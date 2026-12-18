@@ -4,6 +4,7 @@
 import { detectProvider, HttpError, loadRepo, parseRepoUrl, summarize } from "./providers";
 import { makeRepo, siteUrl, store } from "./store";
 import type { Change, Ci, Live, Provider, Repo, Result, Stamp } from "./types";
+import { renderUpdates } from "./updates";
 
 declare const __SEEDS__: Omit<Repo, "id">[];
 const SEEDS: Repo[] = __SEEDS__.map((s) => makeRepo({ ...s, seeded: true }));
@@ -342,6 +343,22 @@ function init() {
   // Deep link: ?add=<repo url>&demo=<site url>&docs=<site url> opens the add form filled in.
   const q = new URLSearchParams(location.search);
   if (q.get("add")) openAdd({ url: q.get("add")!, demo: siteUrl(q.get("demo") ?? undefined), docs: siteUrl(q.get("docs") ?? undefined) });
+
+  // Views: #updates (or a #u-<id> entry link) shows the feed, anything else the status board.
+  const route = () => {
+    const updates = location.hash === "#updates" || location.hash.startsWith("#u-");
+    $("#view-status").hidden = updates;
+    $("#summary").hidden = updates;
+    $("#view-updates").hidden = !updates;
+    $("#tab-status").toggleAttribute("aria-current", !updates);
+    $("#tab-updates").toggleAttribute("aria-current", updates);
+    if (updates) $("#tab-updates").setAttribute("aria-current", "page");
+    else $("#tab-status").setAttribute("aria-current", "page");
+    if (updates && !$("#view-updates").childElementCount) renderUpdates($("#view-updates"));
+    if (location.hash.startsWith("#u-")) document.getElementById(location.hash.slice(1))?.scrollIntoView({ block: "start" });
+  };
+  window.addEventListener("hashchange", route);
+  route();
 
   renderAll();
   void refreshAll();

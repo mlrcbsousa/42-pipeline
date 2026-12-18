@@ -12,6 +12,7 @@
 <link rel="icon" href="favicon-dark.svg" type="image/svg+xml" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="apple-touch-icon.png" sizes="180x180">
 <link rel="manifest" href="manifest.webmanifest">
+<link rel="alternate" type="application/atom+xml" title="Demo board updates" href="updates.xml">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Demo board · manuel.software">
 <meta property="og:url" content="__SITE_URL__/">
@@ -157,6 +158,39 @@
   #settings-msg { color: var(--muted-fg); }
   #tokens { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
   #tokens li { display: grid; grid-template-columns: minmax(90px, 160px) 1fr auto; gap: 8px; align-items: center; }
+
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--border); }
+  .tabs a { padding: 10px 0; margin-bottom: -1px; border-bottom: 2px solid transparent; color: var(--muted-fg); font-weight: 500; min-height: 44px; display: inline-flex; align-items: center; }
+  .tabs a[aria-current="page"] { color: var(--fg); border-bottom-color: var(--accent); }
+
+  .rollup { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 14px 0 4px; font-size: 14px; color: var(--muted-fg); align-items: baseline; }
+  .rollup b { color: var(--fg); font-weight: 600; }
+  .rollup .feed { margin-left: auto; color: var(--accent); }
+  .kind-filter { display: flex; flex-direction: row; align-items: center; gap: 8px; }
+  .kind-filter select { width: auto; }
+  .update { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 28px; padding: 22px 0; border-bottom: 1px solid var(--border); scroll-margin-top: 12px; }
+  .update:target h3 a { color: var(--accent); }
+  .update .when { display: grid; gap: 4px; align-content: start; color: var(--muted-fg); }
+  .update .kind { font-size: 13px; color: var(--accent); }
+  .update h3 { margin: 0 0 6px; font-size: 21px; line-height: 1.15; letter-spacing: -.025em; font-weight: 600; }
+  .update .summary { margin: 0 0 10px; color: var(--muted-fg); max-width: 70ch; }
+  .chip { display: inline-block; border: 1px solid var(--border); border-radius: 6px; padding: 1px 7px; margin: 0 6px 6px 0; color: var(--muted-fg); }
+  .lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 4px 28px; }
+  .list h4 { margin: 10px 0 4px; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--faint); }
+  .list ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; font-size: 14px; }
+  .list li { padding-left: 20px; position: relative; }
+  .list li::before { position: absolute; left: 0; top: 0; font-family: var(--mono); }
+  .shipped li::before { content: "✓"; color: var(--ok); }
+  .proposed li::before { content: "○"; color: var(--warn); }
+  .learned li::before { content: "→"; color: var(--accent); }
+  .prs { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-top: 12px; }
+  .pr { color: var(--accent); }
+  .pr.open { color: var(--warn); }
+  .backlog-repo { padding: 16px 0; border-bottom: 1px solid var(--border); }
+  .backlog-repo h3 { margin: 0 0 8px; font-size: 13px; color: var(--fg); }
+  .backlog-repo ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; font-size: 14px; }
+  .backlog-repo .from { color: var(--faint); font-size: 12px; margin-left: 6px; }
+  @media (max-width: 760px) { .update { grid-template-columns: 1fr; padding: 18px 0; } .update .when { display: flex; gap: 12px; } .rollup .feed { margin-left: 0; } }
   footer { padding: 24px 0 0; color: var(--faint); font-size: 13px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
 </style>
 </head>
@@ -179,6 +213,8 @@
       <h1>Demo board</h1>
       <div id="summary" aria-live="polite"></div>
     </div>
+    <nav class="tabs" aria-label="Views"><a href="#status" id="tab-status" aria-current="page">Status</a><a href="#updates" id="tab-updates">Updates</a></nav>
+    <div id="view-status">
     <div class="bar">
       <button data-filter="all" aria-pressed="true">All</button>
       <button data-filter="attention" aria-pressed="false">Needs attention<span class="count" id="attention-count">0</span></button>
@@ -189,6 +225,8 @@
     </div>
     <div id="repos"></div>
     <p id="empty" hidden>No repos yet. Add one from any GitHub, GitLab or Forgejo/Gitea server.</p>
+    </div>
+    <div id="view-updates" hidden></div>
   </main>
 
   <footer>

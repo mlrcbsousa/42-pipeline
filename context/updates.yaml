@@ -1,0 +1,279 @@
+# Product updates: one entry per pipeline iteration, newest first.
+# The demo board renders this as its "Updates" feed (apps/dashboard, ADR 0013) and
+# as an Atom feed (updates.xml). Every pipeline run appends an entry in the same
+# PR as its learnings (orchestrator.md, "Learnings loop").
+#
+#   id:        <date>-<slug>, unique
+#   date:      ISO time (UTC) of the last merge in the iteration
+#   repos:     repos the iteration changed (owner/name)
+#   kind:      standard | extend | fix | library | pipeline | housekeeping
+#   title:     what a visitor gets, in one line
+#   summary:   one or two sentences
+#   shipped:   what is merged and live (or merged and waiting on Pages)
+#   proposed:  next ideas from this iteration that are NOT done yet
+#   learnings: lessons folded into 42-pipeline or the harness (say where)
+#   prs:       <repo>#<n>, repo name without owner; merged unless marked "(open)"
+# No school names in title, summary or shipped text (ADR 0011).
+
+updates:
+  - id: 2026-12-18-demo-board
+    date: 2026-12-18T23:52:00Z
+    repos: [mlrcbsousa/42-pipeline]
+    kind: pipeline
+    title: One board for every demo site, on any git host
+    summary: A status page showing the version each site serves against its main branch, CI, the Pages deploy and open pull requests. Repos from GitHub, GitLab and self-hosted Forgejo can be added in the page.
+    shipped:
+      - Live, behind, deploying or down for every site, read from its version.json
+      - Open PRs and MRs with review state, check dots, age, comments and author
+      - Add any repo by URL with per-host tokens kept in the browser; export and import the list
+      - This updates feed and an Atom feed of it
+    proposed:
+      - Move the board to its own repo when the pipeline and the harness merge
+      - Self-host it next to the sites (ADR 0009)
+    learnings:
+      - Every demo must keep writing version.json with the full sha, or the board shows it as down (ADR 0013)
+      - Playwright rows that load in any order must be measured after loading settles (board e2e)
+    prs: [42-pipeline#16]
+
+  - id: 2026-12-18-minitalk
+    date: 2026-12-18T23:52:00Z
+    repos: [mlrcbsousa/minitalk]
+    kind: standard
+    title: minitalk, signals you can watch
+    summary: A visualiser of the bit-by-bit signal protocol, end-to-end tests and a docs site, on top of a protocol fix.
+    shipped:
+      - Every bit is acknowledged and PIDs below 1 are refused
+      - Visualiser at /demo/ where bits light up and acks travel back; turning acks off shows merged signals corrupting the message
+      - 17 end-to-end tests, with PID -1 and 0 checks inside a PID namespace
+      - Docs site with link previews; first repo built on shared libft 2.0.1
+    proposed: []
+    learnings:
+      - Tests that send signals to bad PIDs run inside a PID namespace so a regression cannot hit other processes
+    prs: [minitalk#1, minitalk#2]
+
+  - id: 2026-12-18-libft-v2
+    date: 2026-12-18T23:52:00Z
+    repos: [mlrcbsousa/libft, mlrcbsousa/push_swap, mlrcbsousa/fract-ol, mlrcbsousa/minishell, mlrcbsousa/ft_printf]
+    kind: library
+    title: One libft for every C project
+    summary: libft 2.0 merges the copies carried by six projects into one library with 80 functions, and each project vendors a pinned release that CI checks for drift.
+    shipped:
+      - 80 functions (was 45), newest version of each of the 14 that differed between copies
+      - Fixes found while merging: get_next_line rejected fds from 7 up, ft_atol overflowed before its check, ft_printf passed va_list by value, a C23-invalid prototype
+      - 2,452 tests against libc under ASan and UBSan
+      - sync.sh vendors a release and pins it in libft.lock; sync.sh --check fails on hand edits
+      - push_swap and minitalk on 2.0.1
+    proposed:
+      - Merge the 2.0.1 switch in fract-ol, minishell and ft_printf
+      - cub3d onto libft 2.0.1
+      - Extract ft_color next (library map)
+    learnings:
+      - The graded libft stays as graded on a private branch; the public one grows (library map, harness)
+    prs: [libft#4, libft#5, push_swap#4, fract-ol#8 (open), minishell#55 (open), ft_printf#3 (open)]
+
+  - id: 2026-12-18-ft-printf
+    date: 2026-12-18T23:31:00Z
+    repos: [mlrcbsousa/ft_printf]
+    kind: standard
+    title: ft_printf playground in the browser
+    summary: The real C ft_printf runs as 2.6 KB of WebAssembly, checked against snprintf in 210 cases.
+    shipped:
+      - va_list passed by pointer to the formatters (found by the WebAssembly build)
+      - Playground at /demo/ with JS building the variadic argument buffer
+      - 210 comparison tests with snprintf under ASan and UBSan, 64 and 32 bit
+      - Docs site with link previews, Playwright on built and live site
+    proposed: []
+    learnings:
+      - wasm32 passes ... as a pointer to 4-byte slots, so JS can build variadic calls itself
+    prs: [ft_printf#1, ft_printf#2]
+
+  - id: 2026-12-18-phone-checks
+    date: 2026-12-18T23:30:00Z
+    repos: [mlrcbsousa/cub3d, mlrcbsousa/fract-ol, mlrcbsousa/minishell, mlrcbsousa/libft, mlrcbsousa/push_swap]
+    kind: fix
+    title: No more iOS zoom when you tap a field
+    summary: Manuel hit iOS zooming into the minishell terminal; every demo now keeps fields at 16px or more on touch screens and never scrolls sideways.
+    shipped:
+      - Fields at 16px or more on touch screens in five demos
+      - Shared mobile.spec.ts runs on Pixel 7 in every repo
+    proposed: []
+    learnings:
+      - iOS zooms into fields under 16px, selects included; fix in CSS, never with maximum-scale (learnings, templates/docs-fumadocs)
+    prs: [cub3d#28, fract-ol#7, minishell#54, libft#3, push_swap#3, 42-pipeline#15]
+
+  - id: 2026-12-18-push-swap
+    date: 2026-12-18T22:51:00Z
+    repos: [mlrcbsousa/push_swap]
+    kind: standard
+    title: push_swap visualiser running the real C
+    summary: The sorting program runs as WebAssembly in a step-through visualiser, and a checker written for the repo replays every output.
+    shipped:
+      - Empty argument exits cleanly; number overflow is rejected
+      - Visualiser at /demo/ running the real C (about 4.5 KB)
+      - Own checker in Python, every order of 2 to 5 numbers, random 100 and 500 with move budgets, under ASan
+      - Docs site, CI; macOS-only checker binary removed
+    proposed: []
+    learnings:
+      - Programs with main and exit run as real C in the browser with a fresh instance per run (learnings)
+      - Write the checker yourself and pin move budgets just above the worst case (learnings)
+      - Reset the replay model before seeking, or the visualiser replays on stale state (learnings)
+    prs: [push_swap#1, push_swap#2, 42-pipeline#14]
+
+  - id: 2026-12-18-cub3d-game
+    date: 2026-12-18T22:50:00Z
+    repos: [mlrcbsousa/cub3d]
+    kind: extend
+    title: cub3D becomes a game
+    summary: All bonuses in C (minimap, doors, animated sprites, mouse look) with pixel tests, and an orb race in the browser that plays on phones and shares a 4K shot.
+    shipped:
+      - cub3D_bonus build with minimap, doors and animated sprites, checked by headless pixel tests in CI
+      - Browser orb race on the bonus maps with a timer and best time
+      - Touch joystick, drag to turn, action button
+      - 4K snapshot, video recording and share sheet through canvas-capture-share
+    proposed:
+      - Grow it into a full game (levels, goals) on the web engine
+      - Extract grid-raycaster, cub-format, xpm-lite and touch-twin-stick once a second project needs them
+      - Move xvfb pixel tests into the graphics template once fract-ol uses them
+      - Switch to shared libft 2.0.1
+    learnings:
+      - Bonus build = same sources, -DBONUS=1, own object dir and binary (learnings, task 10)
+      - Pixel tests for graphics bonuses on Xvfb, broken once to prove they fail (learnings)
+      - Draw fixed-resolution renderers offscreen and scale, so 4K captures stay crisp (learnings)
+      - Games want a goal: collectibles, a timer and a best time (learnings)
+    prs: [cub3d#27, 42-pipeline#13, harness#7]
+
+  - id: 2026-12-18-fractol-extend
+    date: 2026-12-18T22:38:00Z
+    repos: [mlrcbsousa/fract-ol, mlrcbsousa/42-pipeline]
+    kind: extend
+    title: fract-ol you can share
+    summary: New palettes, a sharp 4K snapshot, video recording and a share sheet, with the Julia constant following one finger on phones.
+    shipped:
+      - New palettes
+      - 4K snapshot re-rendered through the shader, not a screen grab
+      - MP4 recording where the browser can, WebM otherwise
+      - Share sheet with Web Share, Save and links
+      - Julia follow mode on touch
+      - canvas-capture-share 0.1.0 as a library, vendored into the demos
+    proposed:
+      - Give canvas-capture-share its own repo (Manuel creates it; prep.sh covers it)
+      - Extract ft_color for palettes
+    learnings:
+      - Record MP4 first, since WhatsApp, Instagram and iOS do not play WebM (learnings)
+      - No auto-download on capture; show a sheet instead (learnings)
+      - Hover features need a touch mode (learnings)
+      - Task 10 and ADR 0012 make extending a repo part of the pipeline
+    prs: [fract-ol#6, 42-pipeline#10, 42-pipeline#11, harness#6]
+
+  - id: 2026-12-18-libft
+    date: 2026-12-18T22:36:00Z
+    repos: [mlrcbsousa/libft]
+    kind: standard
+    title: libft playground running real C
+    summary: libft compiled to about 6 KB of WebAssembly without emscripten, and tested against glibc under sanitizers.
+    shipped:
+      - ft_strtrim out-of-bounds read fixed (also in minishell's copy)
+      - Playground at /demo/ calling the real C functions
+      - Tests against glibc on edge cases under ASan and UBSan
+      - Docs site and CI on the master branch
+    proposed: []
+    learnings:
+      - clang --target=wasm32 -nostdlib plus a 60-line runtime replaces emscripten (learnings)
+      - Test libraries against libc under sanitizers; ASan caught a read every value check missed (learnings)
+      - Check the default branch (master) before PRs and in Pages triggers (learnings)
+    prs: [libft#1, libft#2, minishell#53, 42-pipeline#12]
+
+  - id: 2026-12-18-minishell
+    date: 2026-12-18T22:20:00Z
+    repos: [mlrcbsousa/minishell]
+    kind: standard
+    title: minishell in a browser terminal
+    summary: A TypeScript port of the lexer, parser and executor in a browser terminal that shows the tokens and syntax tree it builds, tested against bash through a pseudo-terminal.
+    shipped:
+      - Pipe crash, build errors on current GCC and non-interactive mode fixed
+      - Browser terminal at /demo/ with a parse view and share links that replay commands
+      - pty tests that type each line and compare output and exit code with bash
+      - Docs site and CI
+    proposed:
+      - Persistent files and history in the browser, themes (absorbed into the pipeline, next minishell pass)
+      - Switch to shared libft 2.0.1
+    learnings:
+      - Old C breaks on current GCC three ways - C23 default, -fno-common, new -Werror warnings (learnings)
+      - Test shells at a prompt in a pty, not by piping stdin (learnings)
+      - A CLI demo is a port plus a teaching view (learnings)
+      - Persist demo state in the browser and offer themes (learnings)
+    prs: [minishell#51, minishell#52, 42-pipeline#9, 42-pipeline#17]
+
+  - id: 2026-12-18-docs-fumadocs
+    date: 2026-12-18T19:57:00Z
+    repos: [mlrcbsousa/cub3d, mlrcbsousa/fract-ol, mlrcbsousa/42-pipeline]
+    kind: pipeline
+    title: Docs sites in the manuel.software design, with link previews
+    summary: Every docs site moved to Fumadocs with the manuel.software design system, and every page and demo got a preview card for WhatsApp, Slack, X and LinkedIn.
+    shipped:
+      - Fumadocs template with search, light and dark, and the manuel.software tokens
+      - 1200x630 preview cards and OG and Twitter tags, checked by meta.spec.ts
+      - cub3d and fract-ol docs on the new template, school mentions removed
+    proposed:
+      - Link fract-ol and cub3D from manuel.software (manuel.software PR 5, open)
+    learnings:
+      - Links out of the docs app must be plain anchors with the base path (learnings)
+      - Test the built site under the real base path, then the live site with EXPECT_SHA (learnings)
+      - Merge own PRs without approval unless they bring a new concept (learnings)
+      - Link-preview standard in the harness 42 pack
+    prs: [cub3d#25, cub3d#26, fract-ol#4, fract-ol#5, 42-pipeline#7, 42-pipeline#8, harness#4, manuel.software#5 (open)]
+
+  - id: 2026-12-18-plan-and-publishing
+    date: 2026-12-18T18:52:00Z
+    repos: [mlrcbsousa/42-pipeline, mlrcbsousa/harness, mlrcbsousa/minishell, mlrcbsousa/philosophers, mlrcbsousa/born2beroot]
+    kind: housekeeping
+    title: The plan for every repo, and how they get published
+    summary: Decisions written as ADRs - autonomous draft PRs, subject PDFs out of HEAD, publishing renamed projects, forks for team repos, a library map and the learning loop.
+    shipped:
+      - ADRs 0001 to 0009 and 0011
+      - Subject PDFs removed from HEAD in minishell, philosophers and born2beroot
+      - Duplicate-repo scan in the registry
+      - Harness 42 pack - library map, loop, publishing rule, private name map
+    proposed:
+      - Rename repos to their public names (morning rename.sh)
+      - Private submission mirrors and the transcendence fork (prep.sh)
+      - Self-hosted docs and demos later (ADR 0009)
+    learnings:
+      - Remember means bake it into the pipeline and the harness, not only notes (learnings)
+    prs: [42-pipeline#4, 42-pipeline#5, 42-pipeline#6, minishell#50, philosophers#1, born2beroot#1, harness#1, harness#2, harness#3, harness#5]
+
+  - id: 2026-12-18-cub3d-reaudit
+    date: 2026-12-18T18:38:00Z
+    repos: [mlrcbsousa/cub3d, mlrcbsousa/fract-ol]
+    kind: fix
+    title: cub3D in the browser, and both programs fail cleanly
+    summary: A re-audit against the standard found wrong exit codes and crashes without a display; both are fixed and cub3D got a browser demo with Playwright tests.
+    shipped:
+      - cub3D exits 1 on bad arguments; cub3D and fract-ol fail cleanly with no display
+      - Headless render smoke tests and a committed screenshot
+      - Canvas raycaster demo at /demo/ with Playwright on built and live site
+    proposed: []
+    learnings:
+      - Audit exit codes and no-display runs (task 01)
+      - Tests must render, not only validate (task 07)
+      - Commit the hero assets so the README renders on GitHub (task 07)
+    prs: [cub3d#22, cub3d#23, cub3d#24, fract-ol#3, 42-pipeline#3]
+
+  - id: 2026-12-18-graphics-standard
+    date: 2026-12-18T18:15:00Z
+    repos: [mlrcbsousa/fract-ol, mlrcbsousa/cub3d, mlrcbsousa/42-pipeline]
+    kind: standard
+    title: First two runs - fract-ol and cub3D get docs, CI and demos
+    summary: A shared MiniLibX image lets CI build and screenshot graphics projects; fract-ol got a WebGL demo and both got docs sites and one-command builds.
+    shipped:
+      - MiniLibX Docker image with Xvfb and mlx-shot, published to GHCR
+      - fract-ol in the browser with a WebGL shader at 60 fps
+      - README, Makefile, docs site and CI in the image for fract-ol and cub3D
+      - Screenshots and GIFs rendered from the real binaries
+    proposed: []
+    learnings:
+      - Fetch MiniLibX pinned with MLX_DIR overridable; never vendor it (task 07)
+      - GCC 15 needs -std=gnu17 for old hooks (task 07)
+      - One Pages site per repo - docs at /, demo at /demo/ (task 08)
+      - Port, don't emulate - match the C first, then add browser extras (task 08)
+    prs: [fract-ol#1, fract-ol#2, cub3d#20, cub3d#21, 42-pipeline#1, 42-pipeline#2]
