@@ -27,10 +27,12 @@ Skip this task for every other category.
 | Tests | `make test` runs `scripts/test.sh`: bad arguments print usage and exit non-zero; each mode opens and draws on Xvfb | `templates/graphics/scripts/test.sh` |
 | Screenshots | `make screenshots` runs `scripts/screenshots.sh` with `mlx-shot`: PNG per mode + one GIF of interaction, committed to `docs/assets/` | `templates/graphics/scripts/screenshots.sh` |
 | Other targets | `make run`, `make help`, `make docs`; `fclean` removes only the fetched `mlx/` | `standard.mk` |
-| Docs | MkDocs Material site: index (hero GIF + screenshot table), usage, architecture, development | `templates/graphics/mkdocs.yml` |
+| Docs | Fumadocs site in the manuel.software design system (ADR 0010): `docs/*.mdx` with a `<Hero>` home, usage, architecture, development | `templates/docs-fumadocs/` |
+| Link previews | Every docs page and the demo: Open Graph + Twitter `summary_large_image`, absolute URLs, canonical, description, icons, a 1200×630 JPEG card under 600 KB in the manuel.software layout | `templates/docs-fumadocs/web/scripts/og.mjs`, `meta.spec.ts` |
+| E2E | Playwright on the built site for every PR (served under the Pages base path) and on the live site after deploy, with a version check (`demo/version.json` = deployed SHA) | `templates/docs-fumadocs/web/e2e/` |
 | README | Hero GIF, screenshot table, links to docs and demo, targets table | task 02 |
 | CI | `ci.yml` in the image: build, no relink, norminette, `make test`, `make screenshots`, upload artifact | `templates/graphics/.github/workflows/ci.yml` |
-| Pages | `pages.yml`: docs at `/`, browser demo at `/demo/` (task 08) | `templates/graphics/.github/workflows/pages.yml` |
+| Pages | `pages.yml`: docs at `/`, browser demo at `/demo/` (task 08), deploy only after Playwright passes | `templates/docs-fumadocs/workflows/pages.yml` |
 
 Reference implementations: `mlrcbsousa/fract-ol` (all of it, plus the demo) and
 `mlrcbsousa/cub3d`. Copy the templates, then adapt arguments, keys and paths.

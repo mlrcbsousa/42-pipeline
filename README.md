@@ -78,7 +78,8 @@ The orchestrator runs the audit first, then only executes sub-tasks where gaps w
   tasks/
     01-audit.md … 08-web-demo.md
   templates/
-    graphics/        # standard.mk, scripts/test.sh, scripts/screenshots.sh, mkdocs.yml, CI + Pages workflows
+    graphics/        # standard.mk, scripts/test.sh, scripts/screenshots.sh, CI + Pages workflows
+    docs-fumadocs/   # Fumadocs docs site, link-preview cards, Playwright e2e, pages.yml (ADR 0010)
   docker/
     minilibx/        # ghcr.io/mlrcbsousa/minilibx: MiniLibX + Xvfb + cc42 + mlx-shot
   context/

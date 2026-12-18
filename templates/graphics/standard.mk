@@ -41,8 +41,18 @@ docker-shots:         ## render docs/assets inside the image
 	docker run --rm -v "$$PWD:/src" ${IMAGE} \
 		make screenshots MLX_DIR=/opt/minilibx-linux
 
-docs:                 ## mkdocs site (+ web/dist copied to site/demo/ if web/ exists)
-	mkdocs build --strict
+web:                  ## browser demo (web/dist), if web/ exists
+	cd web && npm ci && npm run build
+
+docs: web             ## Fumadocs site in site/ (docs + demo at /demo/), see templates/docs-fumadocs
+	cd website && npm ci && npm run build
+	rm -rf site && cp -r website/out site
+
+docs-serve: web       ## live-reload docs at http://localhost:3000
+	cd website && npm ci && npm run dev
+
+e2e: docs             ## Playwright against the built site (SITE_URL=... for the live one)
+	cd web && npx playwright test
 
 # fclean removes only the locally fetched copy, never a shared MLX_DIR:
-#	${RM} -r mlx site
+#	${RM} -r mlx site web/dist website/out website/.next
