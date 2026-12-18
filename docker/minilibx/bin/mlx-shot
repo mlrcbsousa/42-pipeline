@@ -1,0 +1,78 @@
+#!/usr/bin/env bash
+# Run any MiniLibX program under a virtual X display and save what it draws.
+#
+#   mlx-shot [options] <out.png|out.gif> -- <program> [args...]
+#
+#   -s, --size WxH      virtual screen size            (default 1200x800)
+#   -w, --wait SECS     wait before first capture      (default 1)
+#   -k, --keys "K ..."  xdotool key names to send; one frame per key (GIF)
+#   -c, --click "B@X,Y ..." mouse buttons to send, e.g. "4@500,500" = scroll up
+#   -n, --name REGEX    window title to send input to  (default: any)
+#   -f, --fps N         GIF frame rate                 (default 12)
+#   -W, --width PX      GIF width                      (default 480)
+#
+# A PNG is one capture of the screen. A GIF records one frame per key or click.
+# Exits non-zero if the program crashes before the capture.
+set -euo pipefail
+
+SIZE=1200x800; WAIT=1; WIN_NAME="."; KEYS=""; CLICKS=""; FPS=12; GIF_W=480
+while [[ $# -gt 0 && "$1" != "--" ]]; do
+	case "$1" in
+		-s|--size) SIZE="$2"; shift 2 ;;
+		-w|--wait) WAIT="$2"; shift 2 ;;
+		-k|--keys) KEYS="$2"; shift 2 ;;
+		-c|--click) CLICKS="$2"; shift 2 ;;
+		-f|--fps) FPS="$2"; shift 2 ;;
+		-n|--name) WIN_NAME="$2"; shift 2 ;;
+		-W|--width) GIF_W="$2"; shift 2 ;;
+		-h|--help) sed -n '2,16p' "$0"; exit 0 ;;
+		*) OUT="$1"; shift ;;
+	esac
+done
+[[ "${1:-}" == "--" && -n "${OUT:-}" && $# -ge 2 ]] || { sed -n '2,16p' "$0" >&2; exit 2; }
+shift
+
+TMP=$(mktemp -d)
+DISP=":$((RANDOM % 500 + 100))"
+Xvfb "$DISP" -screen 0 "${SIZE}x24" -nolisten tcp > /dev/null 2>&1 &
+XVFB=$!
+cleanup() { kill "${APP:-}" "$XVFB" 2> /dev/null || true; rm -rf "$TMP"; }
+trap cleanup EXIT
+export DISPLAY="$DISP"
+for _ in $(seq 50); do xdpyinfo > /dev/null 2>&1 && break; sleep 0.1; done 2> /dev/null || sleep 1
+
+"$@" &
+APP=$!
+sleep "$WAIT"
+kill -0 "$APP" 2> /dev/null || { echo "mlx-shot: '$1' exited before capture" >&2; wait "$APP"; exit 1; }
+
+mkdir -p "$(dirname "$OUT")"
+snap() { import -window root "$1"; }
+
+case "$OUT" in
+	*.gif)
+		# MiniLibX windows carry no _NET_WM_PID, so find them by title.
+		WIN=""
+		for _ in $(seq 50); do
+			WIN=$(xdotool search --onlyvisible --name "$WIN_NAME" 2> /dev/null | tail -1) && [[ -n "$WIN" ]] && break
+			sleep 0.1
+		done
+		[[ -n "$WIN" ]] || { echo "mlx-shot: no window matching '$WIN_NAME'" >&2; exit 1; }
+		i=0
+		snap "$TMP/$(printf '%04d' $i).png"; i=$((i + 1))
+		for k in $KEYS; do
+			xdotool key --window "$WIN" "$k" 2> /dev/null || true
+			sleep 0.05; snap "$TMP/$(printf '%04d' $i).png"; i=$((i + 1))
+		done
+		for c in $CLICKS; do
+			b="${c%@*}"; xy="${c#*@}"
+			xdotool mousemove --window "$WIN" "${xy%,*}" "${xy#*,}" click "$b" 2> /dev/null || true
+			sleep 0.1; snap "$TMP/$(printf '%04d' $i).png"; i=$((i + 1))
+		done
+		ffmpeg -loglevel error -y -framerate "$FPS" -i "$TMP/%04d.png" \
+			-vf "scale=${GIF_W}:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=128:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:diff_mode=rectangle" \
+			"$OUT"
+		;;
+	*) snap "$OUT" ;;
+esac
+echo "mlx-shot: saved $OUT"

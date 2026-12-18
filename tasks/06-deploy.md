@@ -90,6 +90,9 @@ jobs:
   - run: npm run build
   ```
 
+For `category: graphics` projects, run the build job in the shared image
+instead of installing X11 by hand. See `tasks/07-graphics.md`.
+
 ## Workflow 2: Deploy Docs (`docs.yml`)
 
 Only create this if `docs/` exists in the repo.

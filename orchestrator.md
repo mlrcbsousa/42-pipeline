@@ -100,6 +100,8 @@ Execute them in order:
 | No docs/ folder or documentation | `tasks/04-docs.md` |
 | No blog post exists for this project | `tasks/05-blog-post.md` |
 | No CI/CD or GitHub Pages setup | `tasks/06-deploy.md` |
+| `category: graphics` and no headless build/screenshots | `tasks/07-graphics.md` |
+| `web_demo` set in the registry and no `web/` or Pages demo | `tasks/08-web-demo.md` |
 
 **Skip sub-tasks where the audit found no issues.** Don't fix what isn't broken.
 
@@ -122,6 +124,8 @@ After completing all applicable sub-tasks, report what was done:
 - [ ] Docs (created/skipped)
 - [ ] Blog post (drafted/skipped)
 - [ ] Deploy (configured/skipped)
+- [ ] Graphics: image build + screenshots (done/skipped)
+- [ ] Web demo (deployed/skipped)
 
 ### Manual Review Needed
 - [list anything that needs human judgment]
