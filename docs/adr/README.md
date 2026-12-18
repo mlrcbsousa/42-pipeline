@@ -14,6 +14,7 @@ a later ADR supersedes an earlier one.
 | [0007](0007-extract-reusable-libraries.md) | Extract shared code into library repos, tracked in a library map | Proposed |
 | [0008](0008-forks-for-team-projects.md) | Fork team projects (webserv, ft_transcendence) | Accepted |
 | [0009](0009-self-hosted-docs-later.md) | Move docs and demos to self hosting after Pages is verified | Proposed |
+| [0011](0011-publish-renamed-without-42.md) | Publish submitted projects renamed and without 42 mentions; submission stays private | Accepted |
 
 Template: Context, Decision, Consequences. Plans for a project repo go in that repo's
 `docs/adr/` as a PR, not in a chat message or a standalone doc.
