@@ -44,7 +44,11 @@ projects:
     linear_branch: mlrcbsousa/man-18-printf
     featured: false
     order: 2
-    status: needs-audit
+    status: done
+    default_branch: master
+    web_demo: web/
+    demo_url: https://mlrcbsousa.github.io/ft_printf/demo/
+    libft: 2.0.1
 
   - slug: get_next_line
     name: get_next_line
@@ -80,7 +84,10 @@ projects:
     linear_branch: mlrcbsousa/man-22-minitalk
     featured: false
     order: 5
-    status: needs-audit
+    status: done
+    web_demo: web/
+    demo_url: https://mlrcbsousa.github.io/minitalk/demo/
+    libft: 2.0.1
 
   - slug: push_swap
     name: push_swap
@@ -95,6 +102,7 @@ projects:
     status: done
     web_demo: web/
     demo_url: https://mlrcbsousa.github.io/push_swap/demo/
+    libft: 2.0.1
 
   - slug: fract-ol
     name: fract-ol
@@ -109,6 +117,7 @@ projects:
     web_demo: web/
     docs_url: https://mlrcbsousa.github.io/fract-ol/
     demo_url: https://mlrcbsousa.github.io/fract-ol/demo/
+    libft: 2.0.1
     featured: false
     order: 7
     status: docs-done
@@ -141,6 +150,7 @@ projects:
     status: done
     web_demo: web/
     demo_url: https://mlrcbsousa.github.io/minishell/demo/
+    libft: 2.0.1
 
   - slug: cub3d
     name: cub3D
@@ -155,6 +165,7 @@ projects:
     web_demo: web/
     docs_url: https://mlrcbsousa.github.io/cub3d/
     demo_url: https://mlrcbsousa.github.io/cub3d/demo/
+    libft: 2.0.1
     bonus_cmd: make bonus && make test-bonus
     featured: true
     order: 10
