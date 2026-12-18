@@ -13,7 +13,7 @@ Reference implementations: `mlrcbsousa/cub3d` and `mlrcbsousa/fract-ol` (`websit
 docs/              pages as .mdx (index.mdx is the home), meta.json (page order), assets/ (images, og.jpg)
 website/           this template's website/ (Next app); repo-specific values only in site.config.ts
 web/               browser demo, if any, plus the shared Playwright suite and preview-card script
-  e2e/             docs.spec.ts, meta.spec.ts (+ demo.spec.ts per project)
+  e2e/             docs.spec.ts, meta.spec.ts, mobile.spec.ts (+ demo.spec.ts per project)
   scripts/og.mjs   renders docs/assets/og.jpg and og-demo.jpg from og.cards.json
 .github/workflows/pages.yml
 ```

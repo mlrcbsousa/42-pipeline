@@ -19,6 +19,15 @@ Reference: `mlrcbsousa/fract-ol` `web/` (TypeScript + WebGL2, about 400 lines).
 - **Capture built in**: `p` saves a PNG (`canvas.toBlob`), `v` records video
   (`MediaRecorder` on `canvas.captureStream`, MP4 where supported, else WebM).
   Create the WebGL context with `preserveDrawingBuffer: true`.
+- **Phone first, no zoom traps.** Every `input`, `select` and `textarea` is at
+  least 16px on touch screens (`@media (pointer: coarse) { input, select,
+  textarea { font-size: max(16px, 1em); } }`), or iOS Safari zooms in on focus and
+  leaves the page shifted. Never fix it with `maximum-scale=1`. The template's
+  `web/e2e/mobile.spec.ts` checks this and that the page doesn't scroll sideways.
+- **Real C when it fits**: a library or a program that only needs malloc, free,
+  write and exit runs as the real C via `clang --target=wasm32 -nostdlib`, no
+  emscripten (libft, push_swap). Programs that need fork, signals or threads get
+  a faithful TypeScript port with a view of what the C builds (minishell).
 - **One file out**: esbuild bundles into a single `dist/index.html` with no
   runtime dependencies, so it works on Pages, as a Claude artifact, or offline.
 
