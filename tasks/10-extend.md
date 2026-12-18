@@ -28,12 +28,14 @@ owning task or template in 42-pipeline in its own PR before the repo PR.
 - **Capture and share**: vendor `canvas-capture-share` at a tagged version into
   `web/vendor/canvas-capture-share/` (copy `src/`, keep its `VERSION`). Wire: sharp PNG
   (re-render at the requested size), video record, share sheet with fallback links, and a
-  share link that reopens the same view.
+  share link that reopens the same view (camera position and angle in the hash).
+  Fixed-resolution renderers scale an offscreen buffer for the snapshot.
 - **Link previews** per learnings (OG/Twitter, 1200x630 JPEG < 600 KB, favicons, theme colour).
 
 ## 4. Verify
 
 - `make`, `make bonus`, the repo's tests, norminette where it applies.
+- Graphics bonuses: a `make test-bonus` target with headless pixel checks (see learnings), run in CI.
 - Playwright on desktop and phone profiles: every on-screen control works, capture returns a
   PNG of the requested size, recording produces a non-empty video, share falls back when
   `navigator.share` is missing, `meta.spec.ts` passes.

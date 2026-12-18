@@ -74,4 +74,12 @@ and the lesson is folded into the task files it affects.
 - **Record MP4 first**: WhatsApp, Instagram and iOS don't play WebM. Chromium 126+ and Safari record `video/mp4;codecs=avc1`.
 - **No auto-download on capture**: on phones it dumps files into Downloads. Show a sheet with Share (file), Save and links instead.
 - **Every key needs a button** on a phone. Test with the Pixel 7 project tagged `@mobile`; a wrapping toolbar beats a sideways-scrolling one, because hidden buttons are never found.
+- **Bonus build = same sources, `-DBONUS=1`, own object dir and binary** (`cub3D_bonus`, `obj_bonus/`). Guard calls with `if (BONUS)` so the mandatory binary links the same files but never runs them, and make the mandatory parser reject bonus-only map characters. (cub3d)
+- **Pixel tests for graphics bonuses**: render a fixed test map on Xvfb, `import -window root`, assert a few known pixels (minimap cell, door texture, sprite core) and count key-colour pixels (must be 0). Break the feature once to prove the test fails. (cub3d `test/bonus.sh`)
+- **New wall kinds keep the face axis**: a door hit on an east/west face must sample the texture by `y`, not `x`, or the door renders as one flat colour. Return a distinct face id per axis.
+- **Norminette quirks**: a hex literal ending in `D` (e.g. `0xB5651D`) fails as INVALID_SUFFIX; the 42 header file-name line must stay exactly 80 columns.
+- **Web build picks every non-invalid map**, so a new map format (bonus chars) must land in the web parser in the same PR, or a map button shows an Error.
+- **Fixed-resolution renderers** (raycasters): draw into an offscreen buffer and `drawImage` it scaled with `imageSmoothingEnabled = false`; then a 4K snapshot is crisp without changing the engine.
+- **Playwright**: `page.goto` to the same page with only a new `#hash` does not reload, call `page.reload()`. Synthetic pointer events make `setPointerCapture` throw: wrap it.
+- **Games want a goal**: the cheapest "beginning of a game" is collectibles plus a timer plus a best time in `localStorage`, and a share text that carries the time.
 - **Hover features need a touch mode**: Julia "follow the mouse" becomes "one finger drags the constant" while Follow is on.

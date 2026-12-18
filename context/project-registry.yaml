@@ -1,12 +1,14 @@
 # 42 School Project Registry
 # Used by the orchestrator to identify repos and apply correct context.
-# status: needs-audit | audited | readme-done | docs-done | blog-done | complete
+# status: needs-audit | audited | readme-done | docs-done | blog-done | extended | complete
+#   extended: task 10 ran (bonuses, libs, mobile-first demo, sharing)
 # Graphics fields (optional):
 #   mlx: true            builds against MiniLibX; use docker/minilibx (task 07)
 #   screenshot_cmd: ...  mlx-shot command that renders docs/assets images
 #   web_demo: web/       folder of a browser port deployed to Pages (task 08)
 #   demo_url: ...        public URL of that demo
 #   docs_url: ...        public URL of the docs site (GitHub Pages)
+#   bonus_cmd: ...       builds and tests the bonus part (task 10)
 #   source_flags: [...]  .c/.h fixes found by the audit; flagged, never patched by the pipeline
 # Other optional fields:
 #   upstream: owner/repo   original team repo when `repo` is a fork (ADR 0008)
@@ -151,9 +153,10 @@ projects:
     web_demo: web/
     docs_url: https://mlrcbsousa.github.io/cub3d/
     demo_url: https://mlrcbsousa.github.io/cub3d/demo/
+    bonus_cmd: make bonus && make test-bonus
     featured: true
     order: 10
-    status: docs-done
+    status: extended
 
   - slug: cpp-modules
     name: C++ Modules
