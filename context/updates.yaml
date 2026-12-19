@@ -16,6 +16,23 @@
 # No school names in title, summary or shipped text (ADR 0011).
 
 updates:
+  - id: 2026-12-19-gnl-philosophers-server
+    date: 2026-12-19T01:30:00Z
+    repos: [mlrcbsousa/get_next_line, mlrcbsousa/Philosophers, mlrcbsousa/Born2beRoot, mlrcbsousa/minishell, mlrcbsousa/42-pipeline]
+    kind: standard
+    title: Three more sites - line reader, dining philosophers, Debian server
+    summary: The line reader gets a WebAssembly playground of the real C, the dining philosophers a scrubbable timeline matched to the C, and the Debian server notes a docs site with a password-policy checker. Every docs site now checks its internal links, and Pages base paths follow the repo name.
+    shipped:
+      - Line reader - about 4,000 checks per build from BUFFER_SIZE 1 to 1,000,000, real C in the browser
+      - Dining philosophers - log checker, ThreadSanitizer gate, visualiser with presets and share links
+      - Debian server - docs site, monitoring script test, password checker and broadcast preview
+      - Broken relative docs links fixed; a test now requests every internal link
+    proposed:
+      - Rename the three repos with the morning rename script
+    learnings:
+      - Root-relative links in MDX, quoted descriptions with colons (context/learnings.md)
+      - Log checks plus TSan for threaded programs, models matched to the C (context/learnings.md)
+    prs: [get_next_line#2, get_next_line#3 (open), Philosophers#3, Philosophers#4 (open), Born2beRoot#2 (open), minishell#58 (open), 42-pipeline#26 (open)]
   - id: 2026-12-19-board-token-quicklinks
     date: 2026-12-19T01:15:00Z
     repos: [mlrcbsousa/42-pipeline]

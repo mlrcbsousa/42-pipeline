@@ -19,6 +19,9 @@ and the lesson is folded into the task files it affects.
 | libft | 2026-12-18 | libft #4, #5 | libft 2: one canonical library (`src/<category>/`), `sync.sh` vendoring with `libft.lock` and a CI drift check |
 | minitalk | 2026-12-19 | minitalk #2 | Ack-per-bit protocol (fix thread #1), sandboxed end-to-end tests, TS visualiser of bits and acks, Fumadocs |
 | all C repos | 2026-12-19 | push_swap #4, ft_printf #3, minishell #55, fract-ol #8, cub3d #29 | Every C repo on libft 2.0.1 with `sync.sh --check` in CI |
+| get_next_line | 2026-12-19 | get_next_line #1 (fix thread), #2, #3 | ~4,000 checks per build over BUFFER_SIZE 1 to 1,000,000 and bonus fds, real C playground in WebAssembly with BUFFER_SIZE as a runtime variable, Fumadocs |
+| philosophers | 2026-12-19 | philosophers #2 (fix thread), #3 | Log checker for nondeterministic output, TSan gate, TS model of the fixed C on a scrubbable timeline, Fumadocs |
+| born2beroot | 2026-12-19 | born2beroot #2 | Notes turned into a docs site, `monitoring.sh` test with stubbed `wall`/`journalctl`, browser password-policy checker and broadcast preview |
 
 ## Build and CI (graphics)
 
@@ -67,6 +70,9 @@ and the lesson is folded into the task files it affects.
 - **Visualiser state bug to avoid**: when loading a new input, reset the replay model before seeking to 0, or a seek that is "already there" replays on stale state. Screenshot mid-run and check the counters add up.
 - **iOS zooms into focused fields under 16px** and leaves the page zoomed and shifted (Manuel hit it on the minishell terminal, 14px). Keep fields ≥ 16px on `pointer: coarse`; `templates/docs-fumadocs/web/e2e/mobile.spec.ts` fails on any field under 16px or sideways scroll. Selects count too (libft 15px, push_swap 13px). Fixed in minishell #54, libft #3, push_swap #3.
 - **Scrub template comments** that name the pipeline repo with a school name (`site.config.ts` header) when copying the docs template.
+- **GitHub Pages paths are case-sensitive and follow the repo name** (`Philosophers` serves at `/Philosophers/`). A site built for `/philosophers/` deploys fine and then 404s live. `pages.yml` sets `DOCS_BASE_PATH`, `SITE_URL_CANONICAL` and the build's `SITE_URL` from `github.event.repository.name`, so the case and a later rename need no code change. Registry URLs use the exact repo name.
+- **Use root-relative links in MDX** (`[Web](/web/)`, not `./web`). With `trailingSlash` a relative link resolves against the page, so `./web` on `/testing/` becomes `/testing/web/` and 404s; Fumadocs only rewrites images. `docs.spec.ts` now requests every internal link on every page (found broken links in get_next_line, minishell and philosophers). Quote frontmatter `description:` values that contain a colon, or the MDX loader fails with a YAML error.
+- **Grep for leftover names after copying a repo as a template**: base paths, package names and titles of the source repo in `playwright.config.ts`, `next.config.mjs`, `meta.spec.ts`, `package.json`. `grep -rn <source-repo> web website`.
 - The docs template's `docs.spec.ts` asset check named cub3d's files; it now checks the preview cards, add the hero image per repo.
 
 ## Shared libraries (libft and after)
@@ -84,6 +90,14 @@ and the lesson is folded into the task files it affects.
 - **Signals merge**: two of the same pending signal become one. A protocol without an ack loses bits under load; the server should answer every bit to `si_pid` and the client wait for it (with a timeout). The visualiser shows both modes.
 - **Async-signal safety**: the handler stores into a `volatile sig_atomic_t`; `main` does the work with the signals blocked outside `sigsuspend`.
 
+## Concurrency and non-C projects (philosophers, born2beroot)
+
+- **Check logs, not exact output, when output is nondeterministic.** philosophers: `tests/check.py` parses the log and checks the rules (timestamps never go back, nobody eats with fewer than two forks, death printed within 10 ms and nothing after, run ends when all have eaten enough). Run under ThreadSanitizer as a separate gate; TSan found a lock-order inversion and an unlock of an unlocked mutex that every log check missed.
+- **A threaded program's demo is a model, matched to the C.** Port the scheduling rules (fork order, even ids start late, think time on odd counts) to a deterministic ms-step TS simulation, and pin the classic cases against the C binary (who dies, and when) in Playwright.
+- **BUFFER_SIZE-style compile-time constants become runtime variables** in the WebAssembly build (`-include buffer_size.h` defining it as an extern), so one module serves every size. `read()` is imported from JS over an in-memory file.
+- **Projects with no program to port** (a server set-up guide): test the scripts with stubbed system commands (`wall`, `journalctl` on `PATH`), and make the demo the parts that are logic: a password-policy checker with the real `pam_pwquality` rules and a preview of the report. CI runners have several network interfaces, which exposed a multi-line `hostname -I` bug.
+- **Eval-sheet material becomes a neutral "Checks" page** (commands that prove each part works). The old file stays in git history until the repo is published (task 09).
+
 ## Process
 
 - Run the whole pipeline (01–08) in one PR per repo; a partial PR (only the demo) leaves the repo half-standard.
@@ -93,7 +107,6 @@ and the lesson is folded into the task files it affects.
 - **Manuel merges fast.** Commits pushed after a merge are lost from the PR: check the PR state before pushing, and open a new PR from the restarted branch when it already merged.
 - **Less human in the loop each run** (Manuel, 2026-12-18): merge your own PRs without asking once CI is green, unless the PR introduces a new concept (new stack, new standard, new repo, visibility change). Report after merging.
 - **CI runner network blips** (`Failed to connect to github.com` in checkout) are not the PR's fault; the agent's token cannot re-run jobs (403). If the same check passed on the other trigger for the same SHA, note it and merge.
-- **A new `demo_url` in the registry adds a default repo to the demo board**: add it to `apps/dashboard/e2e/mock.ts` in the same PR (the board tests count the mocked repos).
 - **Grep for leftover school mentions after a docs migration**: README badges, "Made at", platform notes. `grep -rnI "42 \|school" README.md docs`.
 - **"Remember" means bake it into the harness** (42-pipeline tasks, templates, learnings and the private harness), not only a note.
 - **Registry URLs put a repo on the demo board.** ft_printf and minitalk ran without adding `demo_url`, so the board missed them; the board build now fails on a piped project without `docs_url`/`demo_url`, and its tests read the seed list from the build instead of a fixed mock list.
