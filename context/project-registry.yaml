@@ -62,7 +62,10 @@ projects:
     linear_branch: mlrcbsousa/man-19-get_next_line
     featured: false
     order: 3
-    status: needs-audit
+    status: done
+    web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/get_next_line/
+    demo_url: https://mlrcbsousa.github.io/get_next_line/demo/
 
   - slug: born2beroot
     name: Born2beRoot
@@ -74,7 +77,10 @@ projects:
     linear_branch: mlrcbsousa/man-20-born2broot
     featured: false
     order: 4
-    status: needs-audit
+    status: done
+    web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/Born2beRoot/
+    demo_url: https://mlrcbsousa.github.io/Born2beRoot/demo/
 
   - slug: minitalk
     name: minitalk
@@ -139,7 +145,10 @@ projects:
     linear_branch: null
     featured: false
     order: 8
-    status: needs-audit
+    status: done
+    web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/Philosophers/
+    demo_url: https://mlrcbsousa.github.io/Philosophers/demo/
 
   - slug: minishell
     name: minishell
