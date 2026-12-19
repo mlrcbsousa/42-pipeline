@@ -111,3 +111,11 @@ build: standardize Makefile targets and flags
 Files to review:
 Makefile
 ```
+
+## Shared libft
+
+If the repo has a `libft/`, replace it with the canonical library (see
+`context/learnings.md`, "Shared libraries"): `sh <path>/sync.sh <version> [commit]`,
+`INC += -Ilibft/include`, a `libft-sync` target, and a CI step
+`sh libft/sync.sh --check` before the build. Record the version as `libft:` in
+`context/project-registry.yaml`.

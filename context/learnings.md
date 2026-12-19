@@ -15,6 +15,10 @@ and the lesson is folded into the task files it affects.
 | push_swap | 2026-12-18 | push_swap #2 | Replaying checker in Python (all orders of 2-5, random 100/500 with move budgets) under ASan, real C program in a WebAssembly visualiser, Fumadocs, CI |
 | minishell | 2026-12-18 | minishell #51 | Browser terminal (TS port of lexer/parser/executor + parse view), pty bash-comparison tests, Fumadocs, CI |
 | fract-ol | 2026-12-18 | fract-ol #4 | Playwright, version stamp, share-link fix, Fumadocs docs, link previews |
+| ft_printf | 2026-12-18 | ft_printf #2 | 210 checks vs snprintf under ASan+UBSan and as a 32-bit build, real C playground in WebAssembly (JS builds the va_list), Fumadocs |
+| libft | 2026-12-18 | libft #4, #5 | libft 2: one canonical library (`src/<category>/`), `sync.sh` vendoring with `libft.lock` and a CI drift check |
+| minitalk | 2026-12-19 | minitalk #2 | Ack-per-bit protocol (fix thread #1), sandboxed end-to-end tests, TS visualiser of bits and acks, Fumadocs |
+| all C repos | 2026-12-19 | push_swap #4, ft_printf #3, minishell #55, fract-ol #8, cub3d #29 | Every C repo on libft 2.0.1 with `sync.sh --check` in CI |
 
 ## Build and CI (graphics)
 
@@ -63,6 +67,21 @@ and the lesson is folded into the task files it affects.
 - **Scrub template comments** that name the pipeline repo with a school name (`site.config.ts` header) when copying the docs template.
 - The docs template's `docs.spec.ts` asset check named cub3d's files; it now checks the preview cards, add the hero image per repo.
 
+## Shared libraries (libft and after)
+
+- **One canonical library, vendored copies, a lock file.** Each repo keeps `libft/` (builds offline with plain `make`) copied by `sh libft/sync.sh <version> [commit]`, which writes `libft.lock` (version, repo, ref, sha256 of the tree). CI runs `sh libft/sync.sh --check` before building, so a hand edit fails. Fixes go to `mlrcbsousa/libft`, then re-sync every repo. Add a `make libft-sync V=x.y.z` target and a README/docs line saying never to edit `libft/`.
+- **Pin by commit when tags can't be made.** The session's token gets 403 on creating releases and tags; `sync.sh <version> <commit>` fetches the commit tarball, and the lock records `ref=`. The owner tags the release later (prep script).
+- **Merge the drifted copies before extracting.** Five repos had five libfts. Take the union, keep the fixed version of each function (and the newer signature), remove commented-out test mains so norminette passes, then run every repo's tests on the result before swapping it in.
+- **A project that *is* one of the library's modules** (ft_printf inside libft's `src/print/`) keeps its own sources and filters the library's copy out of the build (`filter-out libft/src/print/ft_printf%.c`), or the archive holds two `ft_printf.o`.
+- **`va_list` by value breaks on wasm32, i386 and arm64 Apple** when passed through a function table. Pass `va_list *`. The WebAssembly build found it; a `-m32` test job keeps it fixed.
+- **Swap checks per repo**: diff the prototypes (`grep -E "^[a-z].*\(" include/*.h`), grep the repo for names the new library adds (duplicate symbols), switch `-Ilibft` to `-Ilibft/include`, run `make` twice (no relink), the tests and norminette on `libft/src libft/include`.
+
+## Signals and processes (minitalk and after)
+
+- **Never run a signal-sending test that can target PID -1 or 0 outside a sandbox**: `kill(-1, …)` signals every process you own. Run those cases inside a PID namespace (`unshare --user --map-root-user --pid --fork --mount-proc`, falling back to `sudo -n unshare --pid --fork --mount-proc` where unprivileged user namespaces are off, as on Ubuntu 24.04 runners), and skip them with a notice if neither works.
+- **Signals merge**: two of the same pending signal become one. A protocol without an ack loses bits under load; the server should answer every bit to `si_pid` and the client wait for it (with a timeout). The visualiser shows both modes.
+- **Async-signal safety**: the handler stores into a `volatile sig_atomic_t`; `main` does the work with the signals blocked outside `sigsuspend`.
+
 ## Process
 
 - Run the whole pipeline (01–08) in one PR per repo; a partial PR (only the demo) leaves the repo half-standard.
@@ -72,6 +91,7 @@ and the lesson is folded into the task files it affects.
 - **Manuel merges fast.** Commits pushed after a merge are lost from the PR: check the PR state before pushing, and open a new PR from the restarted branch when it already merged.
 - **Less human in the loop each run** (Manuel, 2026-12-18): merge your own PRs without asking once CI is green, unless the PR introduces a new concept (new stack, new standard, new repo, visibility change). Report after merging.
 - **CI runner network blips** (`Failed to connect to github.com` in checkout) are not the PR's fault; the agent's token cannot re-run jobs (403). If the same check passed on the other trigger for the same SHA, note it and merge.
+- **A new `demo_url` in the registry adds a default repo to the demo board**: add it to `apps/dashboard/e2e/mock.ts` in the same PR (the board tests count the mocked repos).
 - **Grep for leftover school mentions after a docs migration**: README badges, "Made at", platform notes. `grep -rnI "42 \|school" README.md docs`.
 - **"Remember" means bake it into the harness** (42-pipeline tasks, templates, learnings and the private harness), not only a note.
 - **Every run is a product update.** Add an entry to `context/updates.yaml` with what shipped, what is proposed next and the learnings, in the learnings PR. The demo board shows it as a changelog and an Atom feed.
