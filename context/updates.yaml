@@ -16,6 +16,21 @@
 # No school names in title, summary or shipped text (ADR 0011).
 
 updates:
+  - id: 2026-12-19-cpp98-hub
+    date: 2026-12-19T01:30:00Z
+    repos: [mlrcbsousa/CPP-Module-00, mlrcbsousa/CPP-Module-01, mlrcbsousa/CPP-Module-02, mlrcbsousa/CPP-Module-03, mlrcbsousa/CPP-Module-04, mlrcbsousa/CPP-Module-05, mlrcbsousa/CPP-Module-06, mlrcbsousa/CPP-Module-07, mlrcbsousa/CPP-Module-08]
+    kind: standard
+    title: Nine modules of C++98 in one hub
+    summary: Thirty-five small C++98 programs now build with g++ and clang++, run under sanitizers against recorded runs, and share one site with a page per module and a runner that shows the source next to real output.
+    shipped:
+      - All 35 exercises build on Linux with g++ and clang++
+      - Recorded-run tests under AddressSanitizer, LeakSanitizer and UBSan in every module
+      - Hub docs with one page per module, and the exercise runner at /demo/
+    proposed:
+      - Rename the group with the morning rename script
+    learnings:
+      - Hub per group built from the other repos' checkouts; recorded runs under sanitizers (context/learnings.md)
+    prs: [CPP-Module-00#3, CPP-Module-01#3, CPP-Module-02#3, CPP-Module-03#3, CPP-Module-04#2, CPP-Module-05#2, CPP-Module-06#2, CPP-Module-07#2, CPP-Module-08#2]
   - id: 2026-12-19-gnl-philosophers-server
     date: 2026-12-19T01:30:00Z
     repos: [mlrcbsousa/get_next_line, mlrcbsousa/Philosophers, mlrcbsousa/Born2beRoot, mlrcbsousa/minishell, mlrcbsousa/42-pipeline]
