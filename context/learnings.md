@@ -23,6 +23,8 @@ and the lesson is folded into the task files it affects.
 | philosophers | 2026-12-19 | philosophers #2 (fix thread), #3 | Log checker for nondeterministic output, TSan gate, TS model of the fixed C on a scrubbable timeline, Fumadocs |
 | born2beroot | 2026-12-19 | born2beroot #2 | Notes turned into a docs site, `monitoring.sh` test with stubbed `wall`/`journalctl`, browser password-policy checker and broadcast preview |
 | cpp-modules | 2026-12-19 | CPP-Module-00 #2, #3; 01–08 build fixes + tests PRs | Nine repos: build fixes for g++/clang++ (fix thread), recorded-run tests under sanitizers in each, one hub site in CPP-Module-00 with a page per module and an exercise runner |
+| ft_containers, Inception, webserv | 2026-12-19 | ft_containers #4, Inception #5, webserv #1 | Red-black tree playground checked against C++ traces; real compose stack tested on the runner; 31 recorded HTTP exchanges replayed in CI and shown in an explorer |
+| matrix | 2026-12-19 | matrix #24 | Rust library as WebAssembly (no bindgen, 37 KB) in a matrix playground with a draggable 2×2 transform, rustdoc at `/reference/`, fmt + clippy (host and wasm32) in CI |
 
 ## Build and CI (graphics)
 
@@ -130,6 +132,16 @@ and the lesson is folded into the task files it affects.
 - **Old doctest on glibc ≥ 2.34** fails to compile (`SIGSTKSZ` not constant): build with `-DDOCTEST_CONFIG_NO_POSIX_SIGNALS`. Link unit tests against every source except `main()` instead of hand-kept lists, and build them with ASan like the program; a suite that only passes by luck (uninitialised fields) shows up.
 - **Team forks**: PRs go to the fork's default branch (`master` here), credit the team in README and docs, and leave teammates' notes in place (moved to `notes/` when the docs folder becomes the site, since the template syncs every file in `docs/`).
 - **Docs template copies all of `docs/`**: non-MDX files there (`.ts` sketches) break the Next type check.
+
+## Rust repos (matrix and after)
+
+- **Rust to WebAssembly without wasm-bindgen**: add `crate-type = ["rlib", "cdylib"]`, a `#[cfg(target_arch = "wasm32")] mod wasm;` with `#[no_mangle] extern "C"` functions over a `static mut` f32 buffer (inputs and outputs at fixed offsets), and `cargo build --release --target wasm32-unknown-unknown --lib`. Release profile `opt-level = "s"`, `lto = true`, `panic = "abort"` gave 37 KB. Check sizes in the export and return an error code before calling library code that panics: a panic is a trap in the page.
+- **Read the buffer through a fresh `Float32Array` on every call**: the allocator can grow memory, which detaches older views.
+- **Inline the module**: esbuild `loader: { ".wasm": "binary" }` plus a `declare module "*.wasm"` gives the bytes to `WebAssembly.instantiate`, so the demo stays one self-contained HTML file.
+- **Test the module with the Rust tests' own values** (known determinants, inverses, ranks) through a `globalThis` probe, so a wrong build or a broken bridge fails Playwright.
+- **rustdoc next to the docs site**: copy `target/doc` to `site/reference/`, not `site/api/`; the Fumadocs template already serves `/api/search`.
+- **CI**: `dtolnay/rust-toolchain@stable` with `targets: wasm32-unknown-unknown` and `Swatinem/rust-cache`; run clippy for the host with `--all-targets` and again for wasm32 (`--lib`), since the wasm module is only compiled there.
+- **Draggable canvases on phones**: keep the content above the canvas a fixed height while dragging (a result note that wraps to another line moved the canvas under the finger), freeze any auto-zoom during the drag, and test the drag on the phone project too.
 
 ## Process
 
