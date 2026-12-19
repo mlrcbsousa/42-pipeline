@@ -279,7 +279,10 @@ projects:
     linear_branch: mlrcbsousa/man-31-matrix
     featured: false
     order: 16
-    status: needs-audit
+    status: done
+    web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/matrix/
+    demo_url: https://mlrcbsousa.github.io/matrix/demo/
 
   - slug: inception-of-things
     name: Inception of Things
