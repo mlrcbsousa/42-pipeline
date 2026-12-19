@@ -1,5 +1,8 @@
 import { expect, test } from "@playwright/test";
-import { mockHosts } from "./mock";
+import { GH, mockHosts } from "./mock";
+
+// one default repo per mocked GitHub repo (the registry seeds plus this board)
+const SEEDS = Object.keys(GH).length;
 
 const repo = (page: import("@playwright/test").Page, name: string) => page.locator(".repo", { has: page.getByRole("heading", { name, exact: true }) });
 
@@ -28,7 +31,7 @@ test("shows every default site with its live state, CI and open PRs", async ({ p
   await expect(repo(page, "fract-ol").locator(".change .author")).toHaveText("teammate");
   await expect(repo(page, "fract-ol").locator(".change .age")).toHaveText("47m");
 
-  await expect(page.locator("#summary")).toContainText("6 repos");
+  await expect(page.locator("#summary")).toContainText(`${SEEDS} repos`);
   await expect(page.locator("#summary")).toContainText("1 down");
   await expect(page.locator("#summary")).toContainText("4 open PRs");
 });
@@ -48,7 +51,7 @@ test("needs-attention filter keeps only behind, down or failing repos", async ({
   await page.getByRole("button", { name: /Needs attention/ }).click();
   await expect(page.locator(".repo:visible h2")).toHaveText(["push_swap", "fract-ol", "minishell"]);
   await page.getByRole("button", { name: "All", exact: true }).click();
-  await expect(page.locator(".repo:visible")).toHaveCount(6);
+  await expect(page.locator(".repo:visible")).toHaveCount(SEEDS);
 });
 
 test("adds a private repo on a self-hosted GitLab with a token", async ({ page }) => {
@@ -100,9 +103,9 @@ test("deep link opens the add form filled in", async ({ page }) => {
 test("remove hides a default repo until restored; export leaves tokens out", async ({ page }) => {
   await page.goto("./");
   await repo(page, "libft").getByRole("button", { name: "Remove libft" }).click();
-  await expect(page.locator(".repo")).toHaveCount(5);
+  await expect(page.locator(".repo")).toHaveCount(SEEDS - 1);
   await page.reload();
-  await expect(page.locator(".repo")).toHaveCount(5);
+  await expect(page.locator(".repo")).toHaveCount(SEEDS - 1);
 
   await page.getByRole("button", { name: /Tokens/ }).click();
   await page.getByLabel("Token for github.com").fill("ghp_secret");
@@ -110,7 +113,7 @@ test("remove hides a default repo until restored; export leaves tokens out", asy
   await expect(page.getByLabel("Token for github.com")).toHaveAttribute("placeholder", "saved: ••••cret");
   await expect(page.locator("#config")).not.toHaveValue(/ghp_secret/);
   await page.getByRole("button", { name: "Restore default repos" }).click();
-  await expect(page.locator(".repo")).toHaveCount(6);
+  await expect(page.locator(".repo")).toHaveCount(SEEDS);
 });
 
 test("import adds repos from another device's export", async ({ page }) => {

@@ -91,6 +91,7 @@ and the lesson is folded into the task files it affects.
 - **Manuel merges fast.** Commits pushed after a merge are lost from the PR: check the PR state before pushing, and open a new PR from the restarted branch when it already merged.
 - **Less human in the loop each run** (Manuel, 2026-12-18): merge your own PRs without asking once CI is green, unless the PR introduces a new concept (new stack, new standard, new repo, visibility change). Report after merging.
 - **CI runner network blips** (`Failed to connect to github.com` in checkout) are not the PR's fault; the agent's token cannot re-run jobs (403). If the same check passed on the other trigger for the same SHA, note it and merge.
+- **A new `demo_url` in the registry adds a default repo to the demo board**: add it to `apps/dashboard/e2e/mock.ts` in the same PR (the board tests count the mocked repos).
 - **Grep for leftover school mentions after a docs migration**: README badges, "Made at", platform notes. `grep -rnI "42 \|school" README.md docs`.
 - **"Remember" means bake it into the harness** (42-pipeline tasks, templates, learnings and the private harness), not only a note.
 - Blog posts go to `mlrcbsousa/manuel.software` (`content/blog/<slug>.mdx`) with a project page (`content/projects/<slug>.mdx`) that links the docs site and demo. Don't invent first-person anecdotes; keep claims to what the code shows.

@@ -9,8 +9,9 @@ const sha = (s: string) => s.padEnd(40, "0");
 const json = (route: Route, body: unknown, status = 200) =>
   route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
 
-// GitHub repos: head SHA, what the site serves, PRs.
-const GH: Record<string, { head: string; live: string | null; fail?: boolean; pulls?: { n: number; title: string; draft?: boolean; review?: string; ci?: string[]; min: number; comments?: number; user?: string }[] }> = {
+// GitHub repos: head SHA, what the site serves, PRs. Every registry project with
+// a demo_url or docs_url is a default repo, so add it here too (healthy by default).
+export const GH: Record<string, { head: string; live: string | null; fail?: boolean; pulls?: { n: number; title: string; draft?: boolean; review?: string; ci?: string[]; min: number; comments?: number; user?: string }[] }> = {
   "mlrcbsousa/cub3d": {
     head: "c0b3d01",
     live: "c0b3d01",
@@ -23,6 +24,8 @@ const GH: Record<string, { head: string; live: string | null; fail?: boolean; pu
   "mlrcbsousa/minishell": { head: "5he11aa", live: null, pulls: [{ n: 51, title: '<img src=x onerror="document.title=1"> escape me', min: 3000 }] },
   "mlrcbsousa/libft": { head: "11bf700", live: "11bf700" },
   "mlrcbsousa/push_swap": { head: "9a5b0c1", live: "9a5b0c1", fail: true },
+  "mlrcbsousa/ft_printf": { head: "7f0f7f0", live: "7f0f7f0" },
+  "mlrcbsousa/minitalk": { head: "5160a1c", live: "5160a1c" },
   "mlrcbsousa/42-pipeline": { head: "b0a4d00", live: "b0a4d00" },
 };
 
