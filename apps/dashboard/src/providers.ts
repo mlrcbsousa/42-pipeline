@@ -11,8 +11,28 @@ export class HttpError extends Error {
   }
 }
 
-/** Hosts that answered "rate limit reached", until their reset time. No calls go there until then. */
+/**
+ * Rate-limit buckets: one per API origin and per "with token" / "without token",
+ * because a token gets its own (much larger) quota. A bucket that answered
+ * "rate limit reached" gets no calls until its reset time.
+ */
+export const limitKey = (apiOrigin: string, token?: string) => `${apiOrigin}${token ? "#token" : ""}`;
 export const limitedUntil = new Map<string, number>();
+
+/** Last quota a host reported for a bucket (GitHub sends it on every response). */
+export interface Quota {
+  limit: number;
+  remaining: number;
+  reset: number; // ms since epoch
+}
+export const quota = new Map<string, Quota>();
+
+function noteQuota(key: string, res: Response) {
+  const limit = Number(res.headers.get("x-ratelimit-limit"));
+  const remaining = Number(res.headers.get("x-ratelimit-remaining"));
+  const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000;
+  if (limit && res.headers.get("x-ratelimit-remaining") !== null) quota.set(key, { limit, remaining, reset });
+}
 
 type Get = <T>(url: string) => Promise<T>;
 
@@ -31,11 +51,13 @@ function getter(provider: Provider, token?: string): Get {
     } catch {
       throw new HttpError(0, "unreachable: offline, blocked by CORS, or http on an https page");
     }
+    const key = limitKey(new URL(url).origin, token);
+    noteQuota(key, res);
     if (res.ok) return (await res.json()) as T;
     if (res.status === 401) throw new HttpError(401, "token rejected (401)");
     if ((res.status === 403 || res.status === 429) && res.headers.get("x-ratelimit-remaining") === "0") {
       const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000 || Date.now() + 15 * 60_000;
-      limitedUntil.set(new URL(url).origin, reset);
+      limitedUntil.set(key, reset);
       const err = new HttpError(429, "rate limit");
       err.resetAt = reset;
       throw err;
@@ -268,7 +290,7 @@ async function forgejo(repo: Repo, get: Get): Promise<RepoState> {
 const adapters = { gitlab, forgejo } as const;
 
 export function loadRepo(repo: Repo, token?: string): Promise<RepoState> {
-  const until = limitedUntil.get(apiOrigin(repo));
+  const until = limitedUntil.get(limitKey(apiOrigin(repo), token));
   if (until && until > Date.now()) {
     const err = new HttpError(429, "rate limit");
     err.resetAt = until;
@@ -278,7 +300,34 @@ export function loadRepo(repo: Repo, token?: string): Promise<RepoState> {
   return repo.provider === "github" ? github(repo, get, !token) : adapters[repo.provider](repo, get);
 }
 
-const apiOrigin = (repo: Repo) => new URL(apiBase(repo.provider, repo.origin)).origin;
+export const apiOrigin = (repo: Pick<Repo, "provider" | "origin">) => new URL(apiBase(repo.provider, repo.origin)).origin;
+
+/** Who a token belongs to on its host, and (GitHub) how much quota it has left. */
+export interface Who {
+  login?: string;
+  error?: string;
+  quota?: Quota;
+}
+
+export async function whoami(provider: Provider, origin: string, token: string): Promise<Who> {
+  const base = apiBase(provider, origin);
+  const get = getter(provider, token);
+  try {
+    const user = await get<{ login?: string; username?: string }>(`${base}/user`);
+    const who: Who = { login: user.login ?? user.username };
+    if (provider === "github") {
+      // /rate_limit does not count against the quota.
+      const rl = await get<{ resources: { core: { limit: number; remaining: number; reset: number } } }>(`${base}/rate_limit`).catch(() => undefined);
+      if (rl) who.quota = { ...rl.resources.core, reset: rl.resources.core.reset * 1000 };
+    }
+    return who;
+  } catch (e) {
+    const err = e as HttpError;
+    // Fine-grained GitHub tokens without the user scope still work for repos.
+    if (err.status === 403 || err.status === 404) return { error: "token works, but cannot read its user" };
+    return { error: err.status === 401 ? "token rejected (401): expired or mistyped" : err.message };
+  }
+}
 
 /** Ask an unknown host which API it speaks: Forgejo/Gitea answer /api/v1/version, GitLab /api/v4/version (401 without a token). */
 export async function detectProvider(origin: string): Promise<Provider> {

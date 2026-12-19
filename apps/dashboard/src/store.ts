@@ -36,6 +36,12 @@ export const store = {
   },
   /** Repos expanded in the compact view. */
   open: () => new Set(read<string[]>(K.open, [])),
+  /** Expand (or collapse) these repos in one go. */
+  setOpen(ids: string[], open: boolean) {
+    const s = this.open();
+    for (const id of ids) open ? s.add(id) : s.delete(id);
+    write(K.open, [...s]);
+  },
   toggleOpen(id: string): boolean {
     const s = this.open();
     const now = !s.delete(id);

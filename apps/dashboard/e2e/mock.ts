@@ -43,13 +43,21 @@ export async function mockHosts(page: Page, opts: { gitlab?: boolean; forgejo?: 
   await page.clock.setFixedTime(NOW);
 
   await page.route("https://api.github.com/**", (route) => {
-    if (opts.githubLimited)
+    const authz = route.request().headers()["authorization"];
+    const u0 = new URL(route.request().url());
+    // A token gets its own 5,000/hour bucket: only token-less calls hit the limit.
+    if (u0.pathname === "/user")
+      return authz === "Bearer ghp_bad" ? json(route, { message: "Bad credentials" }, 401) : authz ? json(route, { login: "mlrcbsousa" }) : json(route, { message: "Requires authentication" }, 401);
+    if (u0.pathname === "/rate_limit")
+      return json(route, { resources: { core: authz ? { limit: 5000, remaining: 4987, reset: Math.floor((NOW + 50 * 60_000) / 1000) } : { limit: 60, remaining: 0, reset: Math.floor((NOW + 45 * 60_000) / 1000) } } });
+    if (opts.githubLimited && !authz)
       return route.fulfill({
         status: 403,
         contentType: "application/json",
         headers: {
           "access-control-allow-origin": "*",
-          "access-control-expose-headers": "x-ratelimit-remaining, x-ratelimit-reset",
+          "access-control-expose-headers": "x-ratelimit-limit, x-ratelimit-remaining, x-ratelimit-reset",
+          "x-ratelimit-limit": "60",
           "x-ratelimit-remaining": "0",
           "x-ratelimit-reset": String(Math.floor((NOW + 45 * 60_000) / 1000)),
         },

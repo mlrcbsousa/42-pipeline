@@ -16,6 +16,23 @@
 # No school names in title, summary or shipped text (ADR 0011).
 
 updates:
+  - id: 2026-12-19-board-token-quicklinks
+    date: 2026-12-19T01:15:00Z
+    repos: [mlrcbsousa/42-pipeline]
+    kind: pipeline
+    title: Board shows whose token is in use, quick links and status circles
+    summary: Saving a token now lifts a rate limit at once, and the header says whose token it is and how many requests are left. Every row gets docs and demo icon buttons, and a row of circles gives the whole fleet at a glance.
+    shipped:
+      - Token line in the header with login and requests left, or "token rejected"
+      - Fix - the token-less rate limit no longer blocks calls made with a token
+      - Docs and demo icon buttons on compact and expanded rows
+      - One status circle per repo; tap to open it
+      - Expand all / Collapse all and a filter box (/ key, ?q= links)
+    proposed: []
+    learnings:
+      - Key rate limits by host and by token, since a token has its own quota (apps/dashboard)
+    prs: [42-pipeline#27 (open)]
+
   - id: 2026-12-19-board-compact
     date: 2026-12-19T01:00:00Z
     repos: [mlrcbsousa/42-pipeline]
