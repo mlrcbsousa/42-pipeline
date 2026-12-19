@@ -121,6 +121,16 @@ and the lesson is folded into the task files it affects.
 - **A demo for config-heavy repos is an explorer of the real files**: bundle the repo's Dockerfiles, scripts and configs at build time; scenarios are steps that each reference a line by text (`{ file, find }`); the build and Playwright fail when a referenced line disappears, so the explanation cannot drift from the code.
 - **Plain HTTP to nginx's TLS port answers `400`**, it is not "refused": test for the status code.
 
+## Servers and team forks (webserv and after)
+
+- **Record real exchanges, replay them in CI, show them in the demo.** `tests/http/cases.txt` (name | config | port | curl args | what it shows) and `tests/http/run.py` start the server per config, send each case with curl, normalise (drop `Date`, hash binary bodies, `<repo>` for absolute paths, fixed-width placeholder for mtimes) and diff against `tests/http/out/`. The browser explorer bundles the same recordings, so the demo is the test data. Run cases in file order and restart the server when the config changes (upload, then get, then delete).
+- **Make output deterministic in the code when it is a real improvement**: autoindex listed entries in `readdir` order, which differs between filesystems; sorting by name (as nginx does) fixed CI and the UX.
+- **Virtual hosts: send the port in Host** (`Host: name:10000`) as browsers do; a bare `Host: name` means port 80.
+- **Committed binaries rot**: macOS test binaries in the repo made `make` "up to date" on Linux and then ran as shell scripts (creating junk files). Remove built binaries from git; bundled interpreters (php-cgi needing OpenSSL 1.1) need a system fallback.
+- **Old doctest on glibc ≥ 2.34** fails to compile (`SIGSTKSZ` not constant): build with `-DDOCTEST_CONFIG_NO_POSIX_SIGNALS`. Link unit tests against every source except `main()` instead of hand-kept lists, and build them with ASan like the program; a suite that only passes by luck (uninitialised fields) shows up.
+- **Team forks**: PRs go to the fork's default branch (`master` here), credit the team in README and docs, and leave teammates' notes in place (moved to `notes/` when the docs folder becomes the site, since the template syncs every file in `docs/`).
+- **Docs template copies all of `docs/`**: non-MDX files there (`.ts` sketches) break the Next type check.
+
 ## Process
 
 - Run the whole pipeline (01–08) in one PR per repo; a partial PR (only the demo) leaves the repo half-standard.

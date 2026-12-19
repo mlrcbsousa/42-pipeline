@@ -16,6 +16,22 @@
 # No school names in title, summary or shipped text (ADR 0011).
 
 updates:
+  - id: 2026-12-19-http-server
+    date: 2026-12-19T04:00:00Z
+    repos: [mlrcbsousa/webserv]
+    kind: standard
+    title: An HTTP server with its answers on record
+    summary: The C++98 HTTP server (a team project) now builds and tests on Linux in CI with g++ and clang++, replays 31 recorded exchanges against the real server, and has docs plus an explorer that shows each response with the config block that decided it.
+    shipped:
+      - CGI pages answered 500 (status cut to two digits); fixed, and CGI uses the system php-cgi on Linux
+      - Unit tests build and run on Linux; sorted, well-formed autoindex
+      - Docs site and exchange explorer
+    proposed:
+      - Chunked request bodies
+      - A Host without a port could match on the connection's port, like nginx
+    learnings:
+      - Servers and team forks section (context/learnings.md)
+    prs: [webserv#1]
   - id: 2026-12-19-container-stack
     date: 2026-12-19T02:50:00Z
     repos: [mlrcbsousa/Inception]

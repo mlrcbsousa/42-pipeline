@@ -251,7 +251,10 @@ projects:
     linear_branch: mlrcbsousa/man-26-webserv
     featured: false
     order: 14
-    status: needs-audit
+    status: done
+    web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/webserv/
+    demo_url: https://mlrcbsousa.github.io/webserv/demo/
 
   - slug: ft_transcendence
     name: ft_transcendence
