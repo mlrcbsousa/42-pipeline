@@ -235,7 +235,10 @@ projects:
     linear_branch: mlrcbsousa/man-27-inception
     featured: false
     order: 13
-    status: needs-audit
+    status: done
+    web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/Inception/
+    demo_url: https://mlrcbsousa.github.io/Inception/demo/
 
   - slug: webserv
     name: webserv
