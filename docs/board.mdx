@@ -1,0 +1,59 @@
+---
+title: Demo board
+description: One page with every hosted site's live version, CI, Pages deploy and open pull requests, for repos on GitHub, GitLab and self-hosted Forgejo or Gitea, plus a product-updates feed.
+---
+
+<ButtonLink href="https://mlrcbsousa.github.io/42-pipeline/" primary>Open the board</ButtonLink>
+
+The board is a static page. Every call runs in your browser, straight to each git host's API.
+
+## Status
+
+For each repo:
+
+| Shows | From |
+|-------|------|
+| `live = head`, `behind`, `deploying`, `up` or `down` | the site's `version.json` (`{version, sha, built}`) compared with the default branch |
+| CI dots next to `main@sha` | GitHub check runs, GitLab pipeline jobs, Forgejo/Gitea commit statuses |
+| `Pages sha` | the last GitHub Pages deployment |
+| PR rows | open PRs and MRs: draft, needs-review, approved or changes, check dots, age, comments, author |
+
+`up` means the site answers but the board could not check its main branch, usually because GitHub's
+hourly limit without a token was reached. A banner says when it resets.
+
+Default repos come from the registry: every project with a `demo_url` or `docs_url`.
+
+## Add any repo
+
+**+ Add repo** takes a URL from GitHub (and Enterprise), GitLab (and self-managed), Forgejo, Codeberg or
+Gitea, public or private. The host type is detected. Give the demo URL to track its live version.
+
+- **Tokens:** one read-only token per host, kept in this browser and sent only to that host. GitHub
+  fine-grained: Contents, Pull requests, Checks, Deployments, Metadata (read). GitLab `read_api`.
+  Forgejo/Gitea `read:repository`.
+- **Without a GitHub token** you get 60 calls an hour, about five repos. The board then skips comment
+  counts and deploys, and pauses GitHub until the reset.
+- **Other devices:** Tokens & sync exports your repo list as JSON (never the tokens).
+- **Deep link:** `?add=<repo url>&demo=<site url>` opens the form filled in.
+
+### Self-hosted servers
+
+The browser calls each API directly, so the server must be on https and allow CORS from the board.
+Forgejo/Gitea `app.ini`:
+
+```ini
+[cors]
+ENABLED = true
+ALLOW_DOMAIN = https://mlrcbsousa.github.io
+HEADERS = Content-Type,User-Agent,Authorization
+```
+
+An http-only server on a LAN can't be reached from an https page: run the board locally with
+`make board-serve`.
+
+## Updates
+
+The [Updates tab](https://mlrcbsousa.github.io/42-pipeline/#updates) is a changelog of every run: what
+shipped, what is proposed next, and which learnings went into the pipeline, with PR links. **Next up**
+lists every open proposal by repo. There is an Atom feed at
+[`updates.xml`](https://mlrcbsousa.github.io/42-pipeline/updates.xml).

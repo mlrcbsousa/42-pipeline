@@ -19,7 +19,12 @@ export function baseOptions(): BaseLayoutProps {
     },
     githubUrl: `https://github.com/${site.repo}`,
     links: [
-      ...(site.demo ? [{ text: "demo", url: `${base}/demo/`, external: true }] : []),
+      // demo: true -> <base>/demo/; or { text, url } for a demo hosted elsewhere (e.g. the pipeline's board at its site root)
+      ...(site.demo === true
+        ? [{ text: "demo", url: `${base}/demo/`, external: true }]
+        : site.demo
+          ? [{ text: site.demo.text, url: site.demo.url, external: true }]
+          : []),
       { text: "manuel.software", url: site.portfolio, external: true },
     ],
   };

@@ -1,0 +1,35 @@
+---
+title: Templates and libraries
+description: The shared docs site template, the graphics build image, the test and preview scripts, and the libraries that several projects use.
+---
+
+Runs copy from here instead of writing the same thing again. A fix found in one repo goes into the
+template in the same run.
+
+## Docs site
+
+`templates/docs-fumadocs`: a [Fumadocs](https://fumadocs.dev) static site in the manuel.software design
+(Host Grotesk, JetBrains Mono, one cobalt accent, hairlines), with:
+
+- `website/`: the Next app; per-repo values only in `site.config.ts`;
+- `web/e2e/`: Playwright suites for pages, link previews and phone checks;
+- `web/scripts/og.mjs`: renders the 1200x630 preview cards;
+- `workflows/pages.yml`: build, test, deploy, test live.
+
+This site is built from it too.
+
+## Graphics
+
+- `docker/minilibx`: an image with MiniLibX, Xvfb and `mlx-shot`, published to GHCR, so graphics
+  projects build and screenshot in CI without vendoring the library.
+- `templates/graphics`: a standard Makefile include, test and screenshot scripts, CI workflows.
+
+## Libraries
+
+| Library | What | Used by |
+|---------|------|---------|
+| [libft](https://github.com/mlrcbsousa/libft) 2.x | the C standard library subset every C project shares, tested against libc | vendored by tag, with a drift check |
+| `libs/canvas-capture-share` | sharp PNG capture, MP4/WebM recording, share sheet for canvas demos | graphics demos |
+
+Candidates waiting for a second user (a raycaster engine, a map parser, a touch joystick) are tracked in
+the library map in the private harness.

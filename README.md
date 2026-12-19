@@ -1,10 +1,13 @@
 # 42-pipeline
 
-Single source of truth for the 42 School project pipeline prompts.
+Prompts, templates and checks that take an old project repo to a documented, tested, hosted product,
+and learn from every run.
 
-Reusable prompt system for automating documentation, CI/CD, and blog post generation
-across 42 School project repositories.
+- **Docs:** <https://mlrcbsousa.github.io/42-pipeline/docs/>
+- **Demo board** (live version, CI and PRs of every site): <https://mlrcbsousa.github.io/42-pipeline/>
+- **Updates** (what each run shipped and learned): <https://mlrcbsousa.github.io/42-pipeline/#updates>
 
+`make help` lists the targets for working on the board and the docs (`make site`, `make e2e`).
 ## Quick Start
 
 ### From Desktop (Cursor / Claude Code)
@@ -80,6 +83,8 @@ The orchestrator runs the audit first, then only executes sub-tasks where gaps w
   templates/
     graphics/        # standard.mk, scripts/test.sh, scripts/screenshots.sh, CI + Pages workflows
     docs-fumadocs/   # Fumadocs docs site, link-preview cards, Playwright e2e, pages.yml (ADR 0010)
+  docs/            # this repo's docs site pages (.mdx); docs/adr/ holds the decisions
+  website/         # Fumadocs app that renders docs/ (from templates/docs-fumadocs)
   apps/
     dashboard/       # demo board: live version, CI, Pages and open PRs of every site, any git host (ADR 0013)
   docker/

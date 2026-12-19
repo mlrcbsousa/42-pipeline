@@ -9,8 +9,9 @@ export const site = {
   description: "One sentence on what the project does (no school names, ADR 0011).",
   // GitHub Pages project path; overridden by DOCS_BASE_PATH (empty for a custom domain)
   basePath: process.env.DOCS_BASE_PATH ?? "/__REPO__",
-  // the browser demo lives at <basePath>/demo/ (web/dist copied in by scripts/sync.mjs)
-  demo: true,
+  // the browser demo lives at <basePath>/demo/ (web/dist copied in by scripts/sync.mjs);
+  // or { text, url } when the demo is hosted elsewhere; false for none
+  demo: true as boolean | { text: string; url: string },
   portfolio: "https://manuel.software/projects/__REPO__",
   // public URL of the site (for absolute link-preview URLs); no trailing slash
   url: process.env.SITE_URL ?? "https://mlrcbsousa.github.io/__REPO__",

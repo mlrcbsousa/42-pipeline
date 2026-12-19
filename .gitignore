@@ -1,0 +1,15 @@
+node_modules/
+.DS_Store
+# build output
+site/
+.serve/
+apps/dashboard/dist/
+website/out/
+website/.next/
+website/.source/
+website/content/
+website/public/assets/
+website/public/demo/
+website/next-env.d.ts
+test-results/
+playwright-report/

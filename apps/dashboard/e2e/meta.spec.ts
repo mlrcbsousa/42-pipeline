@@ -3,7 +3,7 @@ import { expect, test } from "@playwright/test";
 // Link previews (WhatsApp, Slack, LinkedIn, X, iMessage, Discord) read these
 // tags. Every public page must have them, with absolute URLs and a 1200×630
 // image that actually loads.
-const pages = [""];
+const pages = ["", "docs/", "docs/loop/", "docs/standard/", "docs/tasks/", "docs/board/", "docs/templates/", "docs/decisions/", "docs/development/"];
 const SITE = (process.env.SITE_URL_CANONICAL ?? "https://mlrcbsousa.github.io/42-pipeline").replace(/\/$/, "");
 
 for (const path of pages)

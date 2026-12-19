@@ -16,6 +16,27 @@
 # No school names in title, summary or shipped text (ADR 0011).
 
 updates:
+  - id: 2026-12-19-pipeline-on-itself
+    date: 2026-12-19T00:45:00Z
+    repos: [mlrcbsousa/42-pipeline]
+    kind: standard
+    title: The pipeline ran on itself
+    summary: The pipeline repo now meets its own standard - a docs site next to the board, link previews, Playwright on built and live site, a registry entry, Makefile and .gitignore.
+    shipped:
+      - Docs site at /docs/ - how a run works, the standard, tasks, the board, templates, decisions, development
+      - One Pages workflow (pages.yml) for board and docs, tested on desktop and phones, re-tested live
+      - Registry entry for the pipeline itself, so the board tracks it like any repo
+      - Makefile (board, docs, site, e2e, help) and .gitignore
+      - Docs link on the board
+    proposed:
+      - Rename the repo after what it does (task 09) once the rename script runs
+      - A blog post on the pipeline for manuel.software
+    learnings:
+      - A repo must be in the registry or the run stops; tooling repos now have a category (learnings)
+      - Product-at-root repos put docs at /docs/ (learnings)
+      - Docs template skips docs/adr and accepts an external demo link (templates/docs-fumadocs)
+      - Name the Pages workflow pages.yml so redeploy tools find it (learnings)
+    prs: []
   - id: 2026-12-19-board-rate-limit
     date: 2026-12-19T00:20:00Z
     repos: [mlrcbsousa/42-pipeline]
@@ -42,8 +63,7 @@ updates:
       - docs_url for libft, ft_printf, minitalk, push_swap and minishell
       - Board tests read the default repos from the build and mock any new repo as healthy
       - Orchestrator Step 4 says which registry fields put a repo on the board
-    proposed:
-      - Run the pipeline on the pipeline itself (README, docs site, CI, link previews, board as its demo)
+    proposed: []
     learnings:
       - Registry URLs put a repo on the board; checks beat instructions (learnings)
     prs: [42-pipeline#21]

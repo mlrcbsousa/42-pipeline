@@ -32,8 +32,6 @@ const seeds = projects
     demoUrl: p.demo_url ?? p.docs_url,
     docsUrl: p.docs_url,
   }));
-// The board itself.
-seeds.push({ provider: "github", origin: "https://github.com", path: "mlrcbsousa/42-pipeline", name: "demo board", demoUrl: `${SITE_URL}/` });
 
 // Product updates feed (context/updates.yaml): validated here so a bad entry fails the build.
 const UPDATES = process.env.UPDATES ?? "../../context/updates.yaml";
