@@ -30,6 +30,9 @@ owning task or template in 42-pipeline in its own PR before the repo PR.
   (re-render at the requested size), video record, share sheet with fallback links, and a
   share link that reopens the same view (camera position and angle in the hash).
   Fixed-resolution renderers scale an offscreen buffer for the snapshot.
+- **Game levels**: a demo that grows into a game takes its levels from `grid-dungeon`
+  (vendored like `canvas-capture-share`): seeded by level number, so `#quest=N` links rebuild
+  the same level; difficulty is a pure `plan(level)` function the tests can call.
 - **Link previews** per learnings (OG/Twitter, 1200x630 JPEG < 600 KB, favicons, theme colour).
 
 ## 4. Verify
