@@ -31,7 +31,7 @@ updates:
       - Run the pipeline on the pipeline itself (README, docs site, CI, link previews, board as its demo)
     learnings:
       - Registry URLs put a repo on the board; checks beat instructions (learnings)
-    prs: []
+    prs: [42-pipeline#21]
   - id: 2026-12-18-demo-board
     date: 2026-12-18T23:52:00Z
     repos: [mlrcbsousa/42-pipeline]
