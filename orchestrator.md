@@ -85,6 +85,8 @@ Execute them in order:
 
 **Learnings loop:** after the run, add what you had to fix by hand to `context/learnings.md` and to the template or task that owns it, in a PR to this repo. Those PRs may auto-merge after verification, so the next repo's run starts from the improved pipeline.
 
+**Product update:** in the same PR, add one entry at the top of `context/updates.yaml` for the run: what shipped (with its PRs), what you propose next but did not do, and which learnings went where. The demo board's Updates feed and `updates.xml` are built from it, and its build fails on a malformed entry. When a later run does a proposed item, drop it from the older entry's `proposed` and list it as shipped in the new one.
+
 ## Step 4: Update Registry
 
 After completing all applicable sub-tasks, report what was done:

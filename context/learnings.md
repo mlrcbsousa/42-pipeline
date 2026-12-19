@@ -74,6 +74,7 @@ and the lesson is folded into the task files it affects.
 - **CI runner network blips** (`Failed to connect to github.com` in checkout) are not the PR's fault; the agent's token cannot re-run jobs (403). If the same check passed on the other trigger for the same SHA, note it and merge.
 - **Grep for leftover school mentions after a docs migration**: README badges, "Made at", platform notes. `grep -rnI "42 \|school" README.md docs`.
 - **"Remember" means bake it into the harness** (42-pipeline tasks, templates, learnings and the private harness), not only a note.
+- **Every run is a product update.** Add an entry to `context/updates.yaml` with what shipped, what is proposed next and the learnings, in the learnings PR. The demo board shows it as a changelog and an Atom feed.
 - Blog posts go to `mlrcbsousa/manuel.software` (`content/blog/<slug>.mdx`) with a project page (`content/projects/<slug>.mdx`) that links the docs site and demo. Don't invent first-person anecdotes; keep claims to what the code shows.
 
 ## Extend (task 10)

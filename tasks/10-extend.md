@@ -44,3 +44,5 @@ owning task or template in 42-pipeline in its own PR before the repo PR.
 ## 5. Learnings
 
 Add a row and any pitfalls to `context/learnings.md`; update the library map.
+
+Add the run to `context/updates.yaml` (kind `extend`): shipped bonuses and extensions, proposed next steps, learnings and PRs.

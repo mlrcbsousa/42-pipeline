@@ -20,6 +20,16 @@ Live: <https://mlrcbsousa.github.io/42-pipeline/> (after Pages is enabled for th
 Default repos come from `context/project-registry.yaml` at build time: every project with a
 `demo_url` or `docs_url`. Add one there and the next deploy shows it.
 
+## Updates feed
+
+The **Updates** tab (`#updates`) is a product-update changelog of every pipeline iteration: what
+shipped, what is proposed next, and which learnings went into the pipeline or the harness, with
+PR links. **Next up** collects every open proposal by repo. The same data is served as an Atom
+feed at `updates.xml`.
+
+Source: `context/updates.yaml`. Each pipeline run adds an entry in its learnings PR
+(`orchestrator.md`); the build fails on a malformed entry.
+
 ## Add any repo
 
 **+ Add repo** takes a repo URL from any server: `github.com`, GitHub Enterprise, `gitlab.com`,

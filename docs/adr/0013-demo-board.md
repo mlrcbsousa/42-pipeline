@@ -29,6 +29,9 @@ Why here: the registry it reads lives here, the repo is public so Pages is free,
 it is specific to one project. It moves to its own repo (ADR 0007) when the pipeline and the
 private harness merge (ADR 0006), or earlier if Manuel creates one.
 
+6. **Updates feed.** Every iteration is recorded in `context/updates.yaml` (shipped, proposed,
+   learnings, PRs) and shown as the board's Updates tab and an Atom feed. Runs append to it.
+
 ## Consequences
 
 - Self-hosted servers must serve the API over https and allow CORS from the board's origin
