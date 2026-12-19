@@ -294,7 +294,10 @@ projects:
     linear_branch: null
     featured: false
     order: 17
-    status: needs-audit
+    status: done
+    web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/inception-of-things/
+    demo_url: https://mlrcbsousa.github.io/inception-of-things/demo/
 
   - slug: python-piscine
     name: Python Piscine (datascience)
