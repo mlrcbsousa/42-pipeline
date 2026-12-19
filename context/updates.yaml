@@ -36,7 +36,7 @@ updates:
       - Product-at-root repos put docs at /docs/ (learnings)
       - Docs template skips docs/adr and accepts an external demo link (templates/docs-fumadocs)
       - Name the Pages workflow pages.yml so redeploy tools find it (learnings)
-    prs: []
+    prs: [42-pipeline#24]
   - id: 2026-12-19-board-rate-limit
     date: 2026-12-19T00:20:00Z
     repos: [mlrcbsousa/42-pipeline]
