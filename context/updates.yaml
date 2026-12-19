@@ -30,7 +30,7 @@ updates:
     proposed: []
     learnings:
       - Test the no-token path, since that is what a first visit on a phone gets (limit.spec.ts)
-    prs: []
+    prs: [42-pipeline#22]
   - id: 2026-12-19-board-registry-check
     date: 2026-12-19T00:15:00Z
     repos: [mlrcbsousa/42-pipeline]
