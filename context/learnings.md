@@ -22,6 +22,7 @@ and the lesson is folded into the task files it affects.
 | get_next_line | 2026-12-19 | get_next_line #1 (fix thread), #2, #3 | ~4,000 checks per build over BUFFER_SIZE 1 to 1,000,000 and bonus fds, real C playground in WebAssembly with BUFFER_SIZE as a runtime variable, Fumadocs |
 | philosophers | 2026-12-19 | philosophers #2 (fix thread), #3 | Log checker for nondeterministic output, TSan gate, TS model of the fixed C on a scrubbable timeline, Fumadocs |
 | born2beroot | 2026-12-19 | born2beroot #2 | Notes turned into a docs site, `monitoring.sh` test with stubbed `wall`/`journalctl`, browser password-policy checker and broadcast preview |
+| cpp-modules | 2026-12-19 | CPP-Module-00 #2, #3; 01–08 build fixes + tests PRs | Nine repos: build fixes for g++/clang++ (fix thread), recorded-run tests under sanitizers in each, one hub site in CPP-Module-00 with a page per module and an exercise runner |
 
 ## Build and CI (graphics)
 
@@ -97,6 +98,15 @@ and the lesson is folded into the task files it affects.
 - **BUFFER_SIZE-style compile-time constants become runtime variables** in the WebAssembly build (`-include buffer_size.h` defining it as an extern), so one module serves every size. `read()` is imported from JS over an in-memory file.
 - **Projects with no program to port** (a server set-up guide): test the scripts with stubbed system commands (`wall`, `journalctl` on `PATH`), and make the demo the parts that are logic: a password-policy checker with the real `pam_pwquality` rules and a preview of the report. CI runners have several network interfaces, which exposed a multi-line `hostname -I` bug.
 - **Eval-sheet material becomes a neutral "Checks" page** (commands that prove each part works). The old file stays in git history until the repo is published (task 09).
+
+## Grouped repos (C++ modules and after)
+
+- **One hub per group, in the first repo** (ADR 0001). The hub's `pages.yml` clones the other repos and a collector (`hub/collect.mjs`) builds one docs page per repo plus a shared demo from their sources and recorded test cases. Add a daily `schedule` so changes in the other repos show up; `github.event.repository.name` is empty on `schedule`, so give the base path a fallback (`|| 'CPP-Module-00'`).
+- **Programs with fixed output: record runs, check them under sanitizers.** `tests/run.sh` (same file in every repo) builds each exercise with `-fsanitize=address,undefined`, runs folder-based cases (args, stdin, files, filter, stdout, stderr, status, produced files) in an empty temp dir, and fails on any stderr not expected, so every leak or UB report fails. `--update` re-records but refuses to record a sanitizer report. Normalise addresses globally; random or timed lines go through a per-case `sed` filter shown as "(… random)" in the demo.
+- **Compilers may legitimately differ** (argument evaluation order changed constructor order in an operator test): keep `stdout.clang++` next to `stdout` rather than loosening the check.
+- **clang sanitizers need the runtime**: `libclang-rt-18-dev` is not always installed (missing in the sandbox); install it in the clang CI job when absent.
+- **Old macOS C++ breaks on Linux and new GCC**: `uint`, missing `<cstdlib>`/`<limits>`, `-Woverloaded-virtual` from operator= in derived classes, implicit fallthrough, and on GCC 14+ C++20 rules like `Array<T>()` constructor names. Build against GCC 14 (e.g. docker `gcc:14`) as well as the local compiler.
+- **A demo for exercises is a runner, not a port**: source with highlighting next to the recorded runs from the real binary, deep-linkable (`#01/ex04/replace`). Strip the school file header from shown sources.
 
 ## Process
 

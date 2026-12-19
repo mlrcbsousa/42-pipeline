@@ -205,7 +205,10 @@ projects:
     linear_branch: mlrcbsousa/man-25-cpp-modules
     featured: false
     order: 11
-    status: needs-audit
+    status: done
+    web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/CPP-Module-00/
+    demo_url: https://mlrcbsousa.github.io/CPP-Module-00/demo/
 
   - slug: ft_containers
     name: ft_containers
