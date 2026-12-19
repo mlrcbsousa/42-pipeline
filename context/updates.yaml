@@ -16,6 +16,22 @@
 # No school names in title, summary or shipped text (ADR 0011).
 
 updates:
+  - id: 2026-12-19-containers
+    date: 2026-12-19T02:00:00Z
+    repos: [mlrcbsousa/ft_containers]
+    kind: standard
+    title: A red-black tree you can play with
+    summary: The C++98 containers got a docs site and a browser playground where you insert and erase keys and watch each rotation and recolouring. The playground's tree is a port of the C++ and must print the same traces.
+    shipped:
+      - Two red-black tree bugs fixed, found by a rule check after every insert and erase
+      - Tests under AddressSanitizer and UBSan with g++ and clang++
+      - Docs site and tree playground with shareable links
+    proposed:
+      - Rename the repo with the morning rename script
+      - Iterator and allocator pages; a vector growth visualiser
+    learnings:
+      - Trace-matched browser ports, invariant checks, master-branch workflows (context/learnings.md)
+    prs: [ft_containers#3, ft_containers#4]
   - id: 2026-12-19-cpp98-hub
     date: 2026-12-19T01:30:00Z
     repos: [mlrcbsousa/CPP-Module-00, mlrcbsousa/CPP-Module-01, mlrcbsousa/CPP-Module-02, mlrcbsousa/CPP-Module-03, mlrcbsousa/CPP-Module-04, mlrcbsousa/CPP-Module-05, mlrcbsousa/CPP-Module-06, mlrcbsousa/CPP-Module-07, mlrcbsousa/CPP-Module-08]

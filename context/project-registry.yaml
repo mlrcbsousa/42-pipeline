@@ -220,7 +220,10 @@ projects:
     linear_branch: null
     featured: false
     order: 12
-    status: needs-audit
+    status: done
+    web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/ft_containers/
+    demo_url: https://mlrcbsousa.github.io/ft_containers/demo/
 
   - slug: inception
     name: Inception
