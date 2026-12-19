@@ -91,6 +91,9 @@
   .tone-warn, .tone-warn b { color: var(--warn) !important; }
   .tone-bad, .tone-bad b { color: var(--bad) !important; }
   .tone-muted { color: var(--faint); }
+  .tone-up, .tone-up b { color: var(--fg) !important; }
+  .limit { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--warn); border-radius: 6px; font-size: 14px; }
+  .limit span { flex: 1 1 240px; }
 
   .repo { border-bottom: 1px solid var(--border); padding: 16px 0 12px; }
   .repo[aria-busy] header h2::after { content: " ·"; color: var(--accent); animation: blink 1s infinite; }
@@ -215,6 +218,7 @@
     </div>
     <nav class="tabs" aria-label="Views"><a href="#status" id="tab-status" aria-current="page">Status</a><a href="#updates" id="tab-updates">Updates</a></nav>
     <div id="view-status">
+    <div id="limit" class="limit" role="status" hidden><span id="limit-text"></span><button id="limit-token" class="primary">Add a token</button></div>
     <div class="bar">
       <button data-filter="all" aria-pressed="true">All</button>
       <button data-filter="attention" aria-pressed="false">Needs attention<span class="count" id="attention-count">0</span></button>

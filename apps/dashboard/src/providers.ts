@@ -4,10 +4,15 @@
 import type { Change, Ci, Deploy, Provider, Repo, RepoState, Review } from "./types";
 
 export class HttpError extends Error {
+  /** For a rate limit: when the host allows requests again (ms since epoch). */
+  resetAt?: number;
   constructor(public status: number, message: string) {
     super(message);
   }
 }
+
+/** Hosts that answered "rate limit reached", until their reset time. No calls go there until then. */
+export const limitedUntil = new Map<string, number>();
 
 type Get = <T>(url: string) => Promise<T>;
 
@@ -28,8 +33,13 @@ function getter(provider: Provider, token?: string): Get {
     }
     if (res.ok) return (await res.json()) as T;
     if (res.status === 401) throw new HttpError(401, "token rejected (401)");
-    if (res.status === 403 && res.headers.get("x-ratelimit-remaining") === "0")
-      throw new HttpError(403, "rate limit reached: add a token for this host");
+    if ((res.status === 403 || res.status === 429) && res.headers.get("x-ratelimit-remaining") === "0") {
+      const reset = Number(res.headers.get("x-ratelimit-reset")) * 1000 || Date.now() + 15 * 60_000;
+      limitedUntil.set(new URL(url).origin, reset);
+      const err = new HttpError(429, "rate limit");
+      err.resetAt = reset;
+      throw err;
+    }
     if (res.status === 404) throw new HttpError(404, token ? "not found (404)" : "not found: private? add a token");
     throw new HttpError(res.status, `HTTP ${res.status}`);
   };
@@ -82,7 +92,7 @@ function ghRun(r: { status: string; conclusion: string | null }): Ci {
   return "failure";
 }
 
-async function github(repo: Repo, get: Get): Promise<RepoState> {
+async function github(repo: Repo, get: Get, lite: boolean): Promise<RepoState> {
   const api = `${apiBase("github", repo.origin)}/repos/${repo.path}`;
   type GhRepo = { default_branch: string; private: boolean; html_url: string };
   type GhBranch = { commit: { sha: string } };
@@ -97,8 +107,9 @@ async function github(repo: Repo, get: Get): Promise<RepoState> {
   const [branch, pulls, issues, deploys] = await Promise.all([
     get<GhBranch>(`${api}/branches/${encodeURIComponent(meta.default_branch)}`),
     get<GhPull[]>(`${api}/pulls?state=open&per_page=50`),
-    get<GhIssue[]>(`${api}/issues?state=open&per_page=100`).catch(() => [] as GhIssue[]),
-    get<GhDeploy[]>(`${api}/deployments?environment=github-pages&per_page=1`).catch(() => [] as GhDeploy[]),
+    // Without a token GitHub allows 60 calls an hour, so skip comment counts and the Pages deploy.
+    lite ? ([] as GhIssue[]) : get<GhIssue[]>(`${api}/issues?state=open&per_page=100`).catch(() => [] as GhIssue[]),
+    lite ? ([] as GhDeploy[]) : get<GhDeploy[]>(`${api}/deployments?environment=github-pages&per_page=1`).catch(() => [] as GhDeploy[]),
   ]);
   const runs = (sha: string) => get<GhRuns>(`${api}/commits/${sha}/check-runs?per_page=100`).then((r) => r.check_runs.map(ghRun)).catch(() => [] as Ci[]);
   const comments = new Map(issues.filter((i) => i.pull_request).map((i) => [i.number, i.comments]));
@@ -254,11 +265,20 @@ async function forgejo(repo: Repo, get: Get): Promise<RepoState> {
   };
 }
 
-const adapters = { github, gitlab, forgejo } as const;
+const adapters = { gitlab, forgejo } as const;
 
 export function loadRepo(repo: Repo, token?: string): Promise<RepoState> {
-  return adapters[repo.provider](repo, getter(repo.provider, token));
+  const until = limitedUntil.get(apiOrigin(repo));
+  if (until && until > Date.now()) {
+    const err = new HttpError(429, "rate limit");
+    err.resetAt = until;
+    return Promise.reject(err);
+  }
+  const get = getter(repo.provider, token);
+  return repo.provider === "github" ? github(repo, get, !token) : adapters[repo.provider](repo, get);
 }
+
+const apiOrigin = (repo: Repo) => new URL(apiBase(repo.provider, repo.origin)).origin;
 
 /** Ask an unknown host which API it speaks: Forgejo/Gitea answer /api/v1/version, GitLab /api/v4/version (401 without a token). */
 export async function detectProvider(origin: string): Promise<Provider> {

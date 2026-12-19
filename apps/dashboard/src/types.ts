@@ -60,6 +60,8 @@ export interface Result {
   repo: Repo;
   state?: RepoState;
   error?: string;
+  /** The host's API rate limit was hit; the API part is unknown until this time (ms). */
+  limitedUntil?: number;
   live: Live;
   checkedAt: string;
 }

@@ -39,10 +39,22 @@ const healthy = (name: string): Entry => {
 };
 const entry = (repo: string): Entry | undefined => (repo.startsWith("mlrcbsousa/") ? (GH[repo] ?? healthy(repo)) : undefined);
 
-export async function mockHosts(page: Page, opts: { gitlab?: boolean; forgejo?: boolean } = {}) {
+export async function mockHosts(page: Page, opts: { gitlab?: boolean; forgejo?: boolean; githubLimited?: boolean } = {}) {
   await page.clock.setFixedTime(NOW);
 
   await page.route("https://api.github.com/**", (route) => {
+    if (opts.githubLimited)
+      return route.fulfill({
+        status: 403,
+        contentType: "application/json",
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-expose-headers": "x-ratelimit-remaining, x-ratelimit-reset",
+          "x-ratelimit-remaining": "0",
+          "x-ratelimit-reset": String(Math.floor((NOW + 45 * 60_000) / 1000)),
+        },
+        body: JSON.stringify({ message: "API rate limit exceeded" }),
+      });
     const u = new URL(route.request().url());
     const m = u.pathname.match(/^\/repos\/([^/]+\/[^/]+)(\/.*)?$/);
     const repo = m ? entry(m[1]) : undefined;
