@@ -9,8 +9,9 @@ const sha = (s: string) => s.padEnd(40, "0");
 const json = (route: Route, body: unknown, status = 200) =>
   route.fulfill({ status, contentType: "application/json", headers: { "access-control-allow-origin": "*" }, body: JSON.stringify(body) });
 
-// GitHub repos: head SHA, what the site serves, PRs. Every registry project with
-// a demo_url or docs_url is a default repo, so add it here too (healthy by default).
+// GitHub repos with a scripted state: head SHA, what the site serves, PRs.
+// Any other repo (a new registry entry) is served as healthy by `entry()`,
+// so adding a project to the registry needs no change here.
 export const GH: Record<string, { head: string; live: string | null; fail?: boolean; pulls?: { n: number; title: string; draft?: boolean; review?: string; ci?: string[]; min: number; comments?: number; user?: string }[] }> = {
   "mlrcbsousa/cub3d": {
     head: "c0b3d01",
@@ -29,13 +30,22 @@ export const GH: Record<string, { head: string; live: string | null; fail?: bool
   "mlrcbsousa/42-pipeline": { head: "b0a4d00", live: "b0a4d00" },
 };
 
+type Entry = (typeof GH)[string];
+const healthy = (name: string): Entry => {
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const head = h.toString(16).padStart(7, "0").slice(0, 7);
+  return { head, live: head };
+};
+const entry = (repo: string): Entry | undefined => (repo.startsWith("mlrcbsousa/") ? (GH[repo] ?? healthy(repo)) : undefined);
+
 export async function mockHosts(page: Page, opts: { gitlab?: boolean; forgejo?: boolean } = {}) {
   await page.clock.setFixedTime(NOW);
 
   await page.route("https://api.github.com/**", (route) => {
     const u = new URL(route.request().url());
     const m = u.pathname.match(/^\/repos\/([^/]+\/[^/]+)(\/.*)?$/);
-    const repo = m && GH[m[1]];
+    const repo = m ? entry(m[1]) : undefined;
     if (!repo) return json(route, { message: "Not Found" }, 404);
     const rest = m![2] ?? "";
     if (!rest) return json(route, { default_branch: "main", private: false, html_url: `https://github.com/${m![1]}` });
@@ -62,9 +72,9 @@ export async function mockHosts(page: Page, opts: { gitlab?: boolean; forgejo?: 
   await page.route("https://mlrcbsousa.github.io/**/version.json", (route) => {
     const u = new URL(route.request().url());
     const name = u.pathname.split("/")[1];
-    const entry = Object.entries(GH).find(([k]) => k.endsWith(`/${name}`))?.[1];
-    if (!entry?.live) return route.fulfill({ status: 404, body: "not found" });
-    return json(route, { version: `v1.2.0-3-g${entry.live}`, sha: sha(entry.live), built: ago(90) });
+    const e = entry(`mlrcbsousa/${name}`);
+    if (!e?.live) return route.fulfill({ status: 404, body: "not found" });
+    return json(route, { version: `v1.2.0-3-g${e.live}`, sha: sha(e.live), built: ago(90) });
   });
 
   if (opts.gitlab)

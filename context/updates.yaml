@@ -16,6 +16,22 @@
 # No school names in title, summary or shipped text (ADR 0011).
 
 updates:
+  - id: 2026-12-19-board-registry-check
+    date: 2026-12-19T00:15:00Z
+    repos: [mlrcbsousa/42-pipeline]
+    kind: pipeline
+    title: Every piped repo shows up on the board, or the build fails
+    summary: Two runs forgot to register their URLs and were missing from the board. The registry is now checked at build time, and the board's tests no longer need editing when a repo is added.
+    shipped:
+      - Board build fails when a piped project has no docs_url or demo_url
+      - docs_url for libft, ft_printf, minitalk, push_swap and minishell
+      - Board tests read the default repos from the build and mock any new repo as healthy
+      - Orchestrator Step 4 says which registry fields put a repo on the board
+    proposed:
+      - Run the pipeline on the pipeline itself (README, docs site, CI, link previews, board as its demo)
+    learnings:
+      - Registry URLs put a repo on the board; checks beat instructions (learnings)
+    prs: [42-pipeline#21]
   - id: 2026-12-18-demo-board
     date: 2026-12-18T23:52:00Z
     repos: [mlrcbsousa/42-pipeline]

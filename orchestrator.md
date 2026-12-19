@@ -89,6 +89,8 @@ Execute them in order:
 
 ## Step 4: Update Registry
 
+In the learnings PR, set the project's `status` and its hosted URLs in `context/project-registry.yaml`: `docs_url` (docs site root) and `demo_url` (the folder that serves `version.json`). That is how the repo appears on the demo board (ADR 0013). The board build fails when a piped project (`done`, `docs-done`, `extended`, ...) or one with `web_demo` has no URL.
+
 After completing all applicable sub-tasks, report what was done:
 
 ```

@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test";
-import { GH, mockHosts } from "./mock";
+import { readFileSync } from "node:fs";
+import { mockHosts } from "./mock";
 
-// one default repo per mocked GitHub repo (the registry seeds plus this board)
-const SEEDS = Object.keys(GH).length;
+// Default repos as built from the registry (dist/seeds.json), so a new registry entry needs no test change.
+const SEEDS = (JSON.parse(readFileSync(new URL("../dist/seeds.json", import.meta.url), "utf8")) as unknown[]).length;
 
 const repo = (page: import("@playwright/test").Page, name: string) => page.locator(".repo", { has: page.getByRole("heading", { name, exact: true }) });
 
