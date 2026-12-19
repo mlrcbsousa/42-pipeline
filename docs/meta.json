@@ -1,4 +1,14 @@
 {
   "title": "Project pipeline",
-  "pages": ["index", "loop", "standard", "tasks", "board", "templates", "decisions", "development"]
+  "pages": [
+    "index",
+    "loop",
+    "standard",
+    "tasks",
+    "board",
+    "audit-3d",
+    "templates",
+    "decisions",
+    "development"
+  ]
 }

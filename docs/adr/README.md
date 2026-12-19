@@ -18,6 +18,7 @@ a later ADR supersedes an earlier one.
 | [0011](0011-publish-renamed-without-42.md) | Publish submitted projects renamed and without 42 mentions; submission stays private | Accepted |
 | [0012](0012-extend-after-the-standard.md) | Extend each project: bonuses, libraries, mobile-first demos, sharing | Accepted |
 | [0013](0013-demo-board.md) | One demo board for every site, on any git host | Accepted |
+| [0014](0014-blender-assets-and-scene-kit.md) | Blender assets and a shared scene kit for 3D demos | Accepted |
 
 Template: Context, Decision, Consequences. Plans for a project repo go in that repo's
 `docs/adr/` as a PR, not in a chat message or a standalone doc.
