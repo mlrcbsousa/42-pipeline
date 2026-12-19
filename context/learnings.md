@@ -26,6 +26,7 @@ and the lesson is folded into the task files it affects.
 | ft_containers, Inception, webserv | 2026-12-19 | ft_containers #4, Inception #5, webserv #1 | Red-black tree playground checked against C++ traces; real compose stack tested on the runner; 31 recorded HTTP exchanges replayed in CI and shown in an explorer |
 | matrix | 2026-12-19 | matrix #24 | Rust library as WebAssembly (no bindgen, 37 KB) in a matrix playground with a draggable 2×2 transform, rustdoc at `/reference/`, fmt + clippy (host and wasm32) in CI |
 | inception-of-things | 2026-12-19 | inception-of-things #4, Inception #6 | Part 2 and Part 3 on real k3d clusters in CI (Argo CD deploys the PR commit from GitHub), fixed nonexistent image + missing Argo CD Application, cluster explorer, Fumadocs |
+| python-piscine | 2026-12-19 | python-0-starting #2, python-1-array … python-4-dod #2 | Five repos: shared `tests/run.py` with recorded output and saved plots, flake8 + package build in CI, hub site in python-0-starting with a Pyodide runner that re-runs every pure-Python case |
 
 ## Build and CI (graphics)
 
@@ -152,6 +153,17 @@ and the lesson is folded into the task files it affects.
 - **rustdoc next to the docs site**: copy `target/doc` to `site/reference/`, not `site/api/`; the Fumadocs template already serves `/api/search`.
 - **CI**: `dtolnay/rust-toolchain@stable` with `targets: wasm32-unknown-unknown` and `Swatinem/rust-cache`; run clippy for the host with `--all-targets` and again for wasm32 (`--lib`), since the wasm module is only compiled there.
 - **Draggable canvases on phones**: keep the content above the canvas a fixed height while dragging (a result note that wraps to another line moved the canvas under the finger), freeze any auto-zoom during the drag, and test the drag on the phone project too.
+
+## Python repos (python modules and after)
+
+- **Recorded-run tester in Python**: one `tests/run.py` copied into every module repo, cases in `tests/cases.txt` (`name | folder | command | about`), recordings in `tests/out/`. Run each case as `python <command>` in the exercise folder with `PYTHONHASHSEED=0`, `COLUMNS=80`, `MPLBACKEND=Agg`.
+- **Read output as bytes**: text mode turns a progress bar's `\r` into newlines. Decode the bytes and keep only the last `\r` segment of each line.
+- **Normalise before comparing**: object addresses, random ids, tqdm times, the clock and date, absolute paths (replace the repo root with `<repo>/`, or a recording made locally fails on the runner), and printed sets of strings (sort the items; hash order differs between CPython builds even with a fixed seed).
+- **Plots without a display**: a `tests/shim/sitecustomize.py` on `PYTHONPATH` replaces `plt.show()` with saving every open figure to `tests/out/figures/<case>-<n>.png`. The docs pages show those files.
+- **Real Python in the browser**: Pyodide from npm (0.22.1 = CPython 3.10, the version the exercises target), copied next to the demo so no CDN is needed. Write the exercise files into a fresh `/work/<id>` folder per run and drop cached modules from that folder before the next one. Mark exercises that import numpy, pandas, matplotlib, Pillow or tqdm as recorded-only; loading those packages is slow and heavy on phones. Playwright runs every pure-Python case in Pyodide and requires the normalised output to equal the recording.
+- **Grouped hub CI ordering**: the hub's Pages build clones the module repos' default branch, so merge the module PRs first; the hub PR's build fails until then. Guard optional folders (`tests/out/figures` does not exist in a module with no plots).
+- **Python's stock .gitignore ignores `lib/`**: anchor it (`/lib/`) or `website/lib/` of the docs template is silently left out of the commit.
+- **Packaging exercise**: give `pyproject.toml` a `[build-system]` with `setuptools>=77` and an SPDX `license = "MIT"` plus `license-files`; the old `license = {file = ...}` warns and stops working in 2027. CI builds the wheel and imports it.
 
 ## Process
 

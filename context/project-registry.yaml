@@ -315,7 +315,10 @@ projects:
     linear_branch: mlrcbsousa/man-30-python-data-science-piscine
     featured: false
     order: 18
-    status: needs-audit
+    status: done
+    web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/python-0-starting/
+    demo_url: https://mlrcbsousa.github.io/python-0-starting/demo/
 
   - slug: pipeline
     name: Project pipeline
