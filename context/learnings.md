@@ -110,6 +110,7 @@ and the lesson is folded into the task files it affects.
 - **A browser port must prove it is the same code.** For data structures, add a trace program next to the tests (`tests/tree_trace.cpp`) that replays op files and prints the structure plus a rule check after every step; record the outputs, port the code line by line to TypeScript with the same `trace()` format, and make Playwright require identical lines. (ft_containers)
 - **Check invariants, not only "ft equals std".** The ft-vs-std diff passed while the red-black tree broke its rules (erase fix-up skipped for a nil child, insert fix-up kept looping after a rotation). A rule checker after every operation found both. Use insert-only and erase-heavy op files: each catches a different bug.
 - **Default branch is not always `main`.** Older repos use `master`; a workflow with `branches: [main]` never runs. Read `default_branch` from the API and use it in `test.yml`, `pages.yml` and `site.config` `branch`.
+- **clang 18 on ubuntu-24.04 picks GCC 14's libstdc++**, and in `-std=c++98` UBSan stops inside `std::vector::insert(pos, first, last)` ("unreachable program point"): the reference `std` build fails, not yours. Use `ubuntu-latest` (26.04) for C++98 sanitizer jobs, and print the reference build's stderr too when outputs differ.
 - **Playwright `getByRole(name)` is a substring match**: "Erase" also hits a preset called "erase the root". Pass `exact: true` for toolbar buttons. Specs are ESM: use `fileURLToPath(new URL(..., import.meta.url))`, not `__dirname`.
 
 ## Process
