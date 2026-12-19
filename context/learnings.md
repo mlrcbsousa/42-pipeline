@@ -25,6 +25,7 @@ and the lesson is folded into the task files it affects.
 | cpp-modules | 2026-12-19 | CPP-Module-00 #2, #3; 01–08 build fixes + tests PRs | Nine repos: build fixes for g++/clang++ (fix thread), recorded-run tests under sanitizers in each, one hub site in CPP-Module-00 with a page per module and an exercise runner |
 | ft_containers, Inception, webserv | 2026-12-19 | ft_containers #4, Inception #5, webserv #1 | Red-black tree playground checked against C++ traces; real compose stack tested on the runner; 31 recorded HTTP exchanges replayed in CI and shown in an explorer |
 | matrix | 2026-12-19 | matrix #24 | Rust library as WebAssembly (no bindgen, 37 KB) in a matrix playground with a draggable 2×2 transform, rustdoc at `/reference/`, fmt + clippy (host and wasm32) in CI |
+| inception-of-things | 2026-12-19 | inception-of-things #4, Inception #6 | Part 2 and Part 3 on real k3d clusters in CI (Argo CD deploys the PR commit from GitHub), fixed nonexistent image + missing Argo CD Application, cluster explorer, Fumadocs |
 
 ## Build and CI (graphics)
 
@@ -132,6 +133,15 @@ and the lesson is folded into the task files it affects.
 - **Old doctest on glibc ≥ 2.34** fails to compile (`SIGSTKSZ` not constant): build with `-DDOCTEST_CONFIG_NO_POSIX_SIGNALS`. Link unit tests against every source except `main()` instead of hand-kept lists, and build them with ASan like the program; a suite that only passes by luck (uninitialised fields) shows up.
 - **Team forks**: PRs go to the fork's default branch (`master` here), credit the team in README and docs, and leave teammates' notes in place (moved to `notes/` when the docs folder becomes the site, since the template syncs every file in `docs/`).
 - **Docs template copies all of `docs/`**: non-MDX files there (`.ts` sketches) break the Next type check.
+
+## Kubernetes repos (inception-of-things and after)
+
+- **Run the manifests on k3d in CI**: k3d is K3s in Docker with the same Traefik, so Vagrant/K3s manifests run unchanged on a hosted runner (`k3d cluster create --port 8081:80@loadbalancer`, then curl with Host headers). Install k3d from its GitHub release binary. VirtualBox VMs cannot run there: lint those parts (shellcheck, `ruby -c Vagrantfile`).
+- **GitOps end to end on a PR**: point the Argo CD Application's `targetRevision` at `github.event.pull_request.head.sha || github.sha`; Argo CD fetches that exact commit from GitHub, so the test covers the change itself. Check Synced/Healthy, the served response, and self-heal (scale by hand, wait for the replicas to return).
+- **Run the repo's own setup scripts in the test** rather than re-implementing them: that is how the first run found an image name that does not exist (`mvan-pee/...`, Docker Hub names cannot contain `-`) and a Part 3 with no Application at all. Check image names against the registry API (`auth.docker.io` token, then `registry-1.docker.io/v2/<repo>/tags/list`).
+- **Keep the Application outside the watched path**: Argo CD applies everything under `path` into the destination namespace.
+- **kubeconform for CRDs**: add the datreeio CRDs-catalog as a second `-schema-location` to validate `argoproj.io` Applications strictly.
+- **Explorer gotcha** (also in Inception): scrolling to a highlighted line via `offsetTop` needs `position: relative` on the scrolling `<pre>`; test that the line's box is inside the code box on the phone project.
 
 ## Rust repos (matrix and after)
 
