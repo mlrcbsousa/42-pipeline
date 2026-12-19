@@ -16,6 +16,21 @@
 # No school names in title, summary or shipped text (ADR 0011).
 
 updates:
+  - id: 2026-12-19-board-rate-limit
+    date: 2026-12-19T00:20:00Z
+    repos: [mlrcbsousa/42-pipeline]
+    kind: fix
+    title: The board stays useful without a GitHub token
+    summary: On a phone with no token, GitHub's 60-calls-an-hour limit turned every repo red and showed 0 live. Sites that answer now count as up, and a banner says when the limit resets.
+    shipped:
+      - Sites that answer count as up when main cannot be checked, instead of zero live
+      - Banner with the reset time and an Add a token button; no more calls to GitHub until the reset
+      - Last known CI and PRs are kept instead of blanked
+      - Fewer calls without a token (no comment counts or Pages deploy)
+    proposed: []
+    learnings:
+      - Test the no-token path, since that is what a first visit on a phone gets (limit.spec.ts)
+    prs: []
   - id: 2026-12-19-board-registry-check
     date: 2026-12-19T00:15:00Z
     repos: [mlrcbsousa/42-pipeline]

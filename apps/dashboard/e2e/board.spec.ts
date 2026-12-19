@@ -8,6 +8,10 @@ const SEEDS = (JSON.parse(readFileSync(new URL("../dist/seeds.json", import.meta
 const repo = (page: import("@playwright/test").Page, name: string) => page.locator(".repo", { has: page.getByRole("heading", { name, exact: true }) });
 
 test.beforeEach(async ({ page }) => {
+  // With a GitHub token the board loads everything (reviews, comments, deploys); limit.spec.ts covers no token.
+  await page.addInitScript(() => {
+    if (!localStorage.getItem("board.tokens.v1")) localStorage.setItem("board.tokens.v1", JSON.stringify({ "https://github.com": "ghp_test" }));
+  });
   await mockHosts(page, { gitlab: true, forgejo: true });
 });
 

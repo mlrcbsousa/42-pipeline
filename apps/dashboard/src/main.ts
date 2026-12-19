@@ -15,6 +15,9 @@ const esc = (s: unknown) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "
 const short = (sha?: string) => (sha ? sha.slice(0, 7) : "");
 const safeUrl = (u?: string) => (u && /^https?:\/\//i.test(u) ? u : "#");
 
+const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+const hostName = (repo: Repo) => (repo.provider === "github" && repo.origin === "https://github.com" ? "GitHub" : new URL(repo.origin).host);
+
 export function age(iso?: string, now = Date.now()): string {
   if (!iso) return "";
   const s = Math.max(0, (now - Date.parse(iso)) / 1000);
@@ -53,8 +56,13 @@ async function refresh(repo: Repo) {
   ]);
   const result: Result =
     state instanceof HttpError
-      ? { repo, error: state.message, live, checkedAt: new Date().toISOString() }
+      ? state.resetAt
+        ? { repo, limitedUntil: state.resetAt, live, checkedAt: new Date().toISOString() }
+        : { repo, error: state.message, live, checkedAt: new Date().toISOString() }
       : { repo, state, live, checkedAt: new Date().toISOString() };
+  // Rate limited: keep the last state we had (marked stale by the banner) rather than blanking it.
+  const prev = results.get(repo.id);
+  if (result.limitedUntil && prev?.state) result.state = prev.state;
   results.set(repo.id, result);
   store.saveResult(result);
   loading.delete(repo.id);
@@ -73,7 +81,7 @@ async function refreshAll() {
 
 /* ------------------------------------ status ---------------------------------- */
 
-type Site = { tone: "ok" | "warn" | "bad" | "muted"; label: string; detail: string };
+type Site = { tone: "ok" | "up" | "warn" | "bad" | "muted"; label: string; detail: string };
 
 export function siteStatus(r?: Result): Site {
   if (!r) return { tone: "muted", label: "checking", detail: "" };
@@ -83,8 +91,10 @@ export function siteStatus(r?: Result): Site {
   const { stamp } = live;
   const head = r.state?.headSha;
   const v = `${stamp.version}${stamp.built ? ` · built ${age(stamp.built)} ago` : ""}`;
-  if (!head) return { tone: "muted", label: short(stamp.sha), detail: v };
+  // The site answers but main is unknown (rate limit or API error): it is up, not "live = head".
+  if (!head) return { tone: "up", label: "up", detail: `${v} · ${short(stamp.sha)}` };
   if (head.startsWith(stamp.sha) || stamp.sha.startsWith(head)) return { tone: "ok", label: "live = head", detail: v };
+  if (r.limitedUntil) return { tone: "up", label: "up", detail: `${v} · ${short(stamp.sha)}` }; // head may be stale
   const deploying = r.state?.deploy?.state === "pending" || summarize(r.state?.headCi ?? []) === "pending";
   return { tone: "warn", label: deploying ? "deploying" : "behind", detail: `${v} · head ${short(head)}` };
 }
@@ -135,7 +145,9 @@ function repoHtml(repo: Repo): string {
   const links = [repo.docsUrl && `<a href="${esc(safeUrl(repo.docsUrl))}" target="_blank" rel="noopener">Docs</a>`, repo.demoUrl && `<a href="${esc(safeUrl(repo.demoUrl))}" target="_blank" rel="noopener">Demo</a>`]
     .filter(Boolean)
     .join("");
-  const body = r?.error
+  const body = r?.limitedUntil && !s
+    ? `<p class="faint">CI and PRs paused: ${esc(hostName(repo))} limit resets at ${esc(clock(r.limitedUntil))}.</p>`
+    : r?.error
     ? `<p class="error">${esc(r.error)}</p>`
     : !s
       ? `<p class="faint">${busy ? "Loading…" : "Not loaded yet"}</p>`
@@ -191,11 +203,20 @@ function renderSummary() {
   $("#summary").innerHTML = [
     `<span><b>${repos.length}</b> repos</span>`,
     `<span class="tone-ok"><b>${n("ok")}</b> live</span>`,
+    ...(n("up") ? [`<span class="tone-up"><b>${n("up")}</b> up</span>`] : []),
     `<span class="tone-warn"><b>${n("warn")}</b> behind</span>`,
     `<span class="tone-bad"><b>${n("bad")}</b> down</span>`,
     `<span><b>${prs}</b> open PRs</span>`,
   ].join("");
   $("#attention-count").textContent = String(attention);
+
+  // One banner per rate-limited host, with when it resets and a way to add a token.
+  const limited = new Map<string, number>();
+  for (const r of rs) if (r?.limitedUntil && r.limitedUntil > Date.now()) limited.set(hostName(r.repo), r.limitedUntil);
+  $("#limit").hidden = !limited.size;
+  $("#limit-text").textContent = [...limited]
+    .map(([h, t]) => `${h} allows 60 lookups an hour without a token. CI and PRs are paused until ${clock(t)}; sites are still checked.`)
+    .join(" ");
 }
 
 /* ------------------------------------ dialogs --------------------------------- */
@@ -279,6 +300,7 @@ function init() {
   $("#refresh").addEventListener("click", () => void refreshAll());
   $("#add-open").addEventListener("click", () => openAdd());
   $("#settings-open").addEventListener("click", openSettings);
+  $("#limit-token").addEventListener("click", openSettings);
   $<HTMLFormElement>("#add-form").addEventListener("submit", (e) => void submitAdd(e));
   for (const d of document.querySelectorAll<HTMLDialogElement>("dialog"))
     d.addEventListener("click", (e) => {
