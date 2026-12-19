@@ -107,6 +107,10 @@ and the lesson is folded into the task files it affects.
 - **clang sanitizers need the runtime**: `libclang-rt-18-dev` is not always installed (missing in the sandbox); install it in the clang CI job when absent.
 - **Old macOS C++ breaks on Linux and new GCC**: `uint`, missing `<cstdlib>`/`<limits>`, `-Woverloaded-virtual` from operator= in derived classes, implicit fallthrough, and on GCC 14+ C++20 rules like `Array<T>()` constructor names. Build against GCC 14 (e.g. docker `gcc:14`) as well as the local compiler.
 - **A demo for exercises is a runner, not a port**: source with highlighting next to the recorded runs from the real binary, deep-linkable (`#01/ex04/replace`). Strip the school file header from shown sources.
+- **A browser port must prove it is the same code.** For data structures, add a trace program next to the tests (`tests/tree_trace.cpp`) that replays op files and prints the structure plus a rule check after every step; record the outputs, port the code line by line to TypeScript with the same `trace()` format, and make Playwright require identical lines. (ft_containers)
+- **Check invariants, not only "ft equals std".** The ft-vs-std diff passed while the red-black tree broke its rules (erase fix-up skipped for a nil child, insert fix-up kept looping after a rotation). A rule checker after every operation found both. Use insert-only and erase-heavy op files: each catches a different bug.
+- **Default branch is not always `main`.** Older repos use `master`; a workflow with `branches: [main]` never runs. Read `default_branch` from the API and use it in `test.yml`, `pages.yml` and `site.config` `branch`.
+- **Playwright `getByRole(name)` is a substring match**: "Erase" also hits a preset called "erase the root". Pass `exact: true` for toolbar buttons. Specs are ESM: use `fileURLToPath(new URL(..., import.meta.url))`, not `__dirname`.
 
 ## Process
 
