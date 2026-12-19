@@ -29,7 +29,7 @@ updates:
     proposed: []
     learnings:
       - Aria labels that contain a common word (Show) collide with getByLabel in other tests; keep labels specific
-    prs: []
+    prs: [42-pipeline#25]
   - id: 2026-12-19-pipeline-on-itself
     date: 2026-12-19T00:45:00Z
     repos: [mlrcbsousa/42-pipeline]
