@@ -1,0 +1,24 @@
+name: Libraries
+
+# Unit tests for the shared TypeScript libraries in libs/.
+on:
+  push:
+    branches: [main]
+    paths: [libs/**, .github/workflows/libs.yml]
+  pull_request:
+    paths: [libs/**, .github/workflows/libs.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: grid-dungeon
+        working-directory: libs/grid-dungeon
+        run: node --experimental-strip-types --test test/*.test.ts

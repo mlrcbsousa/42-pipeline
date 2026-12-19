@@ -112,3 +112,6 @@ and the lesson is folded into the task files it affects.
 - **Playwright**: `page.goto` to the same page with only a new `#hash` does not reload, call `page.reload()`. Synthetic pointer events make `setPointerCapture` throw: wrap it.
 - **Games want a goal**: the cheapest "beginning of a game" is collectibles plus a timer plus a best time in `localStorage`, and a share text that carries the time.
 - **Hover features need a touch mode**: Julia "follow the mouse" becomes "one finger drags the constant" while Follow is on.
+- **Game levels from a seed**: generate each level from its number (`grid-dungeon`), keep difficulty in a pure `plan(level)`, and expose a `generate(n)` probe so Playwright checks every level is closed and connected and that size, enemies and enemy health never drop. (cub3d quest)
+- **Make dodging fair**: melee enemies wind up (~0.3 s) before the hit lands, a dodge gives a short safe window, slime rolls on the floor so a jump clears it. Tests set a `calm` flag so enemies stand still. (cub3d quest)
+- **Raycaster jump**: lift the camera by shifting each wall column and sprite down by `z * HEIGHT / distance`; with `z = 0` the C wall maths stays pixel-identical. (cub3d quest)
