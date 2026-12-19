@@ -1,0 +1,30 @@
+---
+title: 3D audit
+description: Which projects gain from Blender assets, a shared three.js scene kit and the design system.
+---
+
+Ranked by how much the demo gains for the work. Decision: [ADR 0014](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0014-blender-assets-and-scene-kit.md).
+
+| Rank | Repo | What to add | Blender | Libraries |
+| --- | --- | --- | --- | --- |
+| 1 | ft_transcendence (pong) | 3D arena that renders the same server state as the 2D canvas; replay capture and share; touch paddle | arena, paddles, puck, lighting as `.glb` | scene-kit, canvas-capture-share, design tokens |
+| 2 | cub3d (raycaster) | Blender-rendered wall, door and orb textures and 8-direction sprites, sky; a true-3D view of the same `.cub` map; in-browser level editor | textures, sprite sheets, sky | grid-raycaster, cub-format, grid-dungeon, scene-kit, touch-twin-stick |
+| 3 | matrix (linear algebra) | apply the Rust WASM matrices to a real mesh: projection and rotation viewer | low-poly model as `.glb` | scene-kit |
+| 4 | Philosophers | 3D round table where forks move between philosophers, driven by the recorded trace | table, forks, figures | scene-kit |
+| 5 | fract-ol (fractals) | Mandelbulb raymarch mode in a shader | none | scene-kit capture hook |
+| 6 | Inception, webserv, inception-of-things, Born2beRoot | isometric hero art for docs and link previews | rendered PNG only | design tokens |
+| 7 | ft_containers | polish the red-black tree playground UI | none | design tokens |
+
+## Why this order
+
+- Pong already has a server-authoritative game loop, so a 3D view is only a new renderer.
+- The raycaster gets sharper art from Blender renders while staying a raycaster; the 3D view is a
+  bonus mode on the same map file.
+- Matrix and Philosophers get a visual that explains the algorithm, which docs pages lack today.
+
+## Steps for each repo
+
+1. Add `assets/blender/<name>.py` and render or export in CI with the pinned Blender LTS.
+2. Commit the outputs; the demo build never calls Blender.
+3. Vendor `scene-kit`; add the 3D mode next to the existing demo.
+4. Playwright: the 3D mode draws non-empty frames on desktop and Pixel 7.

@@ -33,6 +33,10 @@ owning task or template in 42-pipeline in its own PR before the repo PR.
 - **Game levels**: a demo that grows into a game takes its levels from `grid-dungeon`
   (vendored like `canvas-capture-share`): seeded by level number, so `#quest=N` links rebuild
   the same level; difficulty is a pure `plan(level)` function the tests can call.
+- **3D and Blender** (ADR 0014): if the repo is on the 3D audit page, add
+  `assets/blender/<name>.py`, render or export it in CI with the pinned Blender LTS (never the
+  distro package), commit the outputs, and add the 3D mode with `scene-kit` next to the
+  existing demo. Demo UI reads the manuel.software design tokens.
 - **Link previews** per learnings (OG/Twitter, 1200x630 JPEG < 600 KB, favicons, theme colour).
 
 ## 4. Verify
