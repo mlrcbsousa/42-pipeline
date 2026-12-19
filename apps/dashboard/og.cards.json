@@ -2,9 +2,25 @@
   {
     "out": "assets/og.jpg",
     "path": "status",
-    "title": ["Every demo,", "its version", "and its PRs."],
+    "title": [
+      "Every demo,",
+      "its version",
+      "and its PRs."
+    ],
     "size": 76,
-    "meta": "GitHub · GitLab · Forgejo",
+    "meta": "GitHub \u00b7 GitLab \u00b7 Forgejo",
+    "image": "assets/screenshot.png",
+    "position": "left top"
+  },
+  {
+    "out": "../../docs/assets/og.jpg",
+    "path": "pipeline",
+    "title": [
+      "Old repos in,",
+      "products out."
+    ],
+    "size": 84,
+    "meta": "Prompts \u00b7 templates \u00b7 checks",
     "image": "assets/screenshot.png",
     "position": "left top"
   }

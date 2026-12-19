@@ -6,10 +6,10 @@ const asset = (src: string) => (/^(https?:)?\//.test(src) ? src : `${base}/${src
 
 // Home hero on the φ grid: headline and actions left (1.618), visual right (1).
 export function Hero({
-  label, title, lead, image, imageAlt, demo, github, children,
+  label, title, lead, image, imageAlt, demo, demoLabel, github, children,
 }: {
   label: string; title: ReactNode; lead: ReactNode; image?: string; imageAlt?: string;
-  demo?: string; github?: string; children?: ReactNode;
+  demo?: string; demoLabel?: string; github?: string; children?: ReactNode;
 }) {
   return (
     <section className="ms-hero not-prose">
@@ -18,7 +18,7 @@ export function Hero({
         <h1 className="ms-display">{title}</h1>
         <p className="ms-lead">{lead}</p>
         <div className="ms-hero__actions">
-          {demo ? <a className="ms-btn ms-btn--primary" href={asset(demo)}>Play in the browser</a> : null}
+          {demo ? <a className="ms-btn ms-btn--primary" href={asset(demo)}>{demoLabel ?? "Play in the browser"}</a> : null}
           {github ? <a className="ms-btn ms-btn--secondary" href={github}>github</a> : null}
         </div>
         {children}

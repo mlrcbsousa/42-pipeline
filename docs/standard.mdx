@@ -1,0 +1,38 @@
+---
+title: What every repo gets
+description: The standard a project repo meets after a run - build on current compilers, tests that compare with the real thing, docs, a browser demo, link previews and phone checks.
+---
+
+The audit (task 01) checks each of these. A repo meets the standard when every applicable line passes.
+
+## Build and tests
+
+- Builds on a clean clone with current compilers (old C needs `-std=gnu17`, sometimes `-fcommon`).
+- `make test` compares with the real thing: libc for libraries, bash for a shell, a replaying checker
+  for a sorting program, real windows on Xvfb for graphics.
+- Exit codes and no-display runs are checked; bugs found are fixed in their own PR, not hidden.
+- Sanitizers (ASan, UBSan) on the test build.
+
+## Docs and demo
+
+- Docs site on the shared template, in the manuel.software design, with search and dark mode.
+- A browser demo at `/demo/`: the real C compiled to WebAssembly where it fits, or a faithful port, plus a
+  view that teaches how it works.
+- Every site writes `version.json` with the commit it was built from, so the
+  [board](https://mlrcbsousa.github.io/42-pipeline/) can tell live from behind.
+
+## Sharing and phones
+
+- Link previews on every page: OG and Twitter tags, a 1200x630 card under 600 KB, icons.
+- Mobile first: a button for every key, fields at 16px or more, no sideways scroll, tested on Pixel 7.
+- Demos capture sharp PNGs, record MP4 and share through the system sheet.
+
+## CI
+
+- Playwright on the built site for every PR, served under the real base path.
+- After deploy, the same suite runs against the live site and checks it serves the deployed commit.
+
+## Publishing
+
+- No subject PDFs at HEAD, no school names in titles or previews.
+- Repos are renamed after what they do; the graded version stays private.

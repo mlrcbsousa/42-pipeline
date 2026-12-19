@@ -1,28 +1,23 @@
-name: Demo board
+name: Board and docs
 
-# Builds apps/dashboard (the status board for every docs/demo site), tests it
-# with Playwright against mocked GitHub, GitLab and Forgejo APIs, deploys main
-# to GitHub Pages, then re-runs the tests on the live URL and checks that it
-# serves the commit that was just deployed.
+# One GitHub Pages site for this repo: the demo board at / (apps/dashboard) and
+# the docs at /docs/ (docs/ rendered by website/). Builds both, runs Playwright
+# with every git host mocked, deploys main, then re-runs the tests against the
+# live site and checks it serves the commit that was just deployed.
+# Named pages.yml so tools that re-run "pages|docs" workflows find it.
 
 on:
   push:
     branches: [main]
-    paths: ["apps/dashboard/**", "context/project-registry.yaml", ".github/workflows/dashboard.yml"]
   pull_request:
-    paths: ["apps/dashboard/**", "context/project-registry.yaml", ".github/workflows/dashboard.yml"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: dashboard-${{ github.ref }}
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
-
-defaults:
-  run:
-    working-directory: apps/dashboard
 
 jobs:
   build:
@@ -36,12 +31,15 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: apps/dashboard/package-lock.json
-      - run: npm ci
-      - run: npx tsc --noEmit
-      - run: npm run build
-      - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+          cache-dependency-path: |
+            apps/dashboard/package-lock.json
+            website/package-lock.json
+      - name: Board + docs into site/
+        run: make site
+      - working-directory: apps/dashboard
+        run: npx tsc --noEmit
+      - working-directory: apps/dashboard
+        run: npx playwright install --with-deps chromium && npx playwright test
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -49,7 +47,7 @@ jobs:
           path: apps/dashboard/playwright-report/
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: apps/dashboard/dist/
+          path: site/
 
   deploy:
     name: Deploy to GitHub Pages
@@ -69,9 +67,12 @@ jobs:
         uses: actions/deploy-pages@v4
 
   live:
-    name: Playwright (live board)
+    name: Playwright (live site)
     needs: deploy
     runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: apps/dashboard
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -79,7 +80,8 @@ jobs:
           node-version: 22
           cache: npm
           cache-dependency-path: apps/dashboard/package-lock.json
-      - run: npm ci && npx playwright install --with-deps chromium
+      # the tests read dist/seeds.json for the expected repo count
+      - run: npm ci && npm run build && npx playwright install --with-deps chromium
       - env:
           SITE_URL: ${{ needs.deploy.outputs.url }}
           EXPECT_SHA: ${{ github.sha }}

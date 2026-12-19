@@ -97,6 +97,9 @@ and the lesson is folded into the task files it affects.
 - **Grep for leftover school mentions after a docs migration**: README badges, "Made at", platform notes. `grep -rnI "42 \|school" README.md docs`.
 - **"Remember" means bake it into the harness** (42-pipeline tasks, templates, learnings and the private harness), not only a note.
 - **Registry URLs put a repo on the demo board.** ft_printf and minitalk ran without adding `demo_url`, so the board missed them; the board build now fails on a piped project without `docs_url`/`demo_url`, and its tests read the seed list from the build instead of a fixed mock list.
+- **The pipeline ran on itself** (2026-12-19). It would have stopped at step 1: a repo must be in the registry, and the pipeline was not. Tooling repos get a registry entry (`category: tooling`). A repo whose product is the page itself (the board) keeps it at `/` and puts docs at `/docs/` (`basePath` `/<repo>/docs`); everything else stays docs at `/`, demo at `/demo/`.
+- **Docs template:** `scripts/sync.mjs` now skips `docs/adr/` (decision records are not pages), and `site.config.demo` takes `{ text, url }` for a demo hosted elsewhere; `<Hero demoLabel>` renames the button.
+- **Name the Pages workflow `pages.yml`.** prep.sh and similar tools re-run workflows matching `pages|docs`; the board's `dashboard.yml` was skipped.
 - **Every run is a product update.** Add an entry to `context/updates.yaml` with what shipped, what is proposed next and the learnings, in the learnings PR. The demo board shows it as a changelog and an Atom feed.
 - Blog posts go to `mlrcbsousa/manuel.software` (`content/blog/<slug>.mdx`) with a project page (`content/projects/<slug>.mdx`) that links the docs site and demo. Don't invent first-person anecdotes; keep claims to what the code shows.
 

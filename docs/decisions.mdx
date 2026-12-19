@@ -1,0 +1,25 @@
+---
+title: Decisions
+description: Why the pipeline works the way it does, one decision record per choice, from autonomous pull requests to the demo board.
+---
+
+Each decision is a short record in `docs/adr/`: context, decision, consequences. Records are never
+rewritten; a later one supersedes an earlier one.
+
+| # | Decision | Status |
+|---|----------|--------|
+| [0001](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0001-pipeline-plan-for-all-42-repos.md) | Pipeline plan and rollout for every school repo | Accepted |
+| [0002](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0002-vitepress-docs-sites.md) | Docs sites use VitePress (Vue 3, Bun, TypeScript) | Superseded by 0010 |
+| [0003](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0003-autonomous-draft-prs-and-auto-merge.md) | Agents open draft PRs without waiting; low-impact PRs auto-merge | Accepted |
+| [0004](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0004-remove-subject-pdfs-from-head.md) | Remove subject PDFs from HEAD only | Accepted |
+| [0005](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0005-repo-visibility-and-duplicates.md) | All school repos public; true duplicates archived, others skipped | Accepted |
+| [0006](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0006-learning-loop-and-harness-split.md) | Learning loop across repos; the pipeline and the private harness stay split until the end | Accepted |
+| [0007](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0007-extract-reusable-libraries.md) | Extract shared code into library repos, tracked in a library map | Proposed |
+| [0008](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0008-forks-for-team-projects.md) | Fork team projects (webserv, ft_transcendence) | Accepted |
+| [0009](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0009-self-hosted-docs-later.md) | Move docs and demos to self hosting after Pages is verified | Proposed |
+| [0010](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0010-fumadocs-docs-sites.md) | Docs sites use Fumadocs with the manuel.software design system and link previews | Accepted |
+| [0011](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0011-publish-renamed-without-42.md) | Publish submitted projects renamed and without school mentions; submission stays private | Accepted |
+| [0012](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0012-extend-after-the-standard.md) | Extend each project: bonuses, libraries, mobile-first demos, sharing | Accepted |
+| [0013](https://github.com/mlrcbsousa/42-pipeline/blob/main/docs/adr/0013-demo-board.md) | One demo board for every site, on any git host | Accepted |
+
+New plans for a project repo go into that repo's `docs/adr/` as a PR.

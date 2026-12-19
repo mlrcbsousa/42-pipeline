@@ -6,7 +6,8 @@ import { cpSync, existsSync, rmSync, mkdirSync } from "node:fs";
 
 for (const d of ["content/docs", "public/assets", "public/demo"]) rmSync(d, { recursive: true, force: true });
 mkdirSync("content", { recursive: true });
-cpSync("../docs", "content/docs", { recursive: true, filter: (p) => !/requirements\.txt$/.test(p) });
+// docs/adr/ holds decision records (task 10 plans), not site pages.
+cpSync("../docs", "content/docs", { recursive: true, filter: (p) => !/requirements\.txt$/.test(p) && !/[\\/]docs[\\/]adr([\\/]|$)/.test(p) });
 if (existsSync("../docs/assets")) cpSync("../docs/assets", "public/assets", { recursive: true });
 if (existsSync("../web/dist/index.html")) cpSync("../web/dist", "public/demo", { recursive: true });
 console.log("synced docs", existsSync("public/demo") ? "+ demo" : "");

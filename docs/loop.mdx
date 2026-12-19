@@ -1,0 +1,53 @@
+---
+title: How a run works
+description: The orchestrator, the order of tasks, what an agent merges on its own, and how every run feeds what it learned back into the pipeline.
+---
+
+A run is one agent session on one project repo, driven by `orchestrator.md`.
+
+```mermaid
+flowchart LR
+  A[Find the repo in the registry] --> B[Audit]
+  B --> C[Draft PR]
+  C --> D[Tasks the audit asks for]
+  D --> E[Checks: build, tests, Playwright]
+  E -->|low impact| F[Merge]
+  E -->|source or settings| G[Leave for a person]
+  F --> H[Learnings PR to the pipeline]
+  G --> H
+  H --> A
+```
+
+## Steps
+
+1. **Identify.** Match the repo to `context/project-registry.yaml`. A repo that is not there stops the run.
+2. **Branch and draft PR.** No waiting: the branch and a draft PR exist after the first commit.
+3. **Audit** (task 01) produces a pass/fail list. Only failing areas get a task.
+4. **Tasks** 02 to 10 in order. Each one commits and pushes.
+5. **Verify.** Re-run the audit, CI, every Makefile target the README names, the docs build, Playwright on
+   the built site.
+6. **Merge or hand over.** Docs, README, ADRs, workflows and deleted subject PDFs merge on their own.
+   Source files, Makefile behaviour and repo settings wait for a person, unless the change brings no new
+   concept.
+7. **Registry.** Set `status`, `docs_url` and `demo_url`. The board build fails if a finished project has
+   no URL.
+
+## The learning loop
+
+Every run ends with a PR to this repo:
+
+- what had to be fixed by hand goes into `context/learnings.md` **and** into the task or template that
+  owns it, so the next run does it right without reading the note;
+- one entry in `context/updates.yaml`: what shipped, what is proposed next, which learnings went where.
+  The [board's updates feed](https://mlrcbsousa.github.io/42-pipeline/#updates) is built from it.
+
+These PRs merge once checks pass, so the next repo starts from the improved pipeline. Fewer things need a
+person each time.
+
+## Who does what
+
+| Agent | Person |
+|-------|--------|
+| Branches, commits, PRs, merges of low-impact or no-new-concept changes | Repo settings: Pages, visibility, archive, new repos |
+| Fixes it finds in the source, as separate PRs | Anything that introduces a new concept |
+| Learnings and updates entries | Reading the updates feed |

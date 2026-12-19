@@ -290,6 +290,21 @@ projects:
     order: 18
     status: needs-audit
 
+  - slug: pipeline
+    name: Project pipeline
+    category: tooling  # the pipeline itself: no C build, no subject; the board is its demo
+    tech: [Markdown prompts, TypeScript, Playwright]
+    repo: mlrcbsousa/42-pipeline
+    description: "Prompts, templates and checks that take an old project repo to a documented, tested, hosted product"
+    linear_issue: null
+    linear_branch: null
+    featured: false
+    order: 0
+    status: done
+    web_demo: apps/dashboard/
+    docs_url: https://mlrcbsousa.github.io/42-pipeline/docs/
+    demo_url: https://mlrcbsousa.github.io/42-pipeline/
+
 # Not pipeline targets (ADR 0001, 0005). Hygiene only: PDFs removed, true duplicates archived.
 skipped:
   - repo: mlrcbsousa/42piscine

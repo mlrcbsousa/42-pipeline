@@ -1,0 +1,44 @@
+---
+title: Development
+description: Work on the pipeline itself - repo layout, make targets, tests, and how to add a task, a learning or an updates entry.
+---
+
+## Layout
+
+| Path | What |
+|------|------|
+| `orchestrator.md` | the entry point a run follows |
+| `tasks/` | the ten task prompts |
+| `context/project-registry.yaml` | every project repo: status, URLs, flags |
+| `context/learnings.md` | what earlier runs had to fix by hand |
+| `context/updates.yaml` | one entry per run: shipped, next, learnings |
+| `templates/` | docs site and graphics templates |
+| `docker/`, `libs/` | the MiniLibX image, shared libraries |
+| `apps/dashboard/` | the demo board |
+| `docs/`, `website/` | this site (`docs/adr/` holds the decision records) |
+
+## Make targets
+
+| Target | What it does |
+|--------|--------------|
+| `make board` | builds the board into `apps/dashboard/dist/` (fails on a bad registry or updates entry) |
+| `make board-serve` | the board on http://localhost:8010 |
+| `make docs` | builds this site |
+| `make docs-serve` | this site with live reload on http://localhost:3000 |
+| `make site` | board at `/`, docs at `/docs/`, in `site/` as deployed |
+| `make e2e` | Playwright on `site/`, served under the real base path |
+| `make help` | list the targets |
+
+## CI
+
+`.github/workflows/pages.yml` builds the board and the docs into one Pages site, runs Playwright with every
+git host mocked, deploys `main`, then runs the tests again on the live site and checks the deployed commit.
+
+## Changing the pipeline
+
+- **A lesson from a run:** add it to `context/learnings.md` and to the task or template that owns it.
+- **A run:** add an entry at the top of `context/updates.yaml`. Fields: `id`, `date`, `repos`, `kind`
+  (standard, extend, fix, library, pipeline, housekeeping), `title`, `summary`, `shipped`, `proposed`,
+  `learnings`, `prs`.
+- **A decision:** a new record in `docs/adr/`, and a row in its README.
+- **A new repo:** a registry entry with `docs_url` and `demo_url` once it is hosted.

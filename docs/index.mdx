@@ -1,0 +1,57 @@
+---
+title: From old repo to hosted product
+description: Prompts, templates and checks that take an old project repo to a documented, tested, hosted product, and get better with every run.
+---
+
+<Hero
+  label="pipeline"
+  title={<>Old repos in,<br />products out.</>}
+  lead="A set of prompts, templates and checks that an agent runs on a project repo: audit it, fix the build, write the docs, port it to the browser, test it on desktop and phones, host it, and write down what it learned so the next repo starts further ahead."
+  image="assets/board.png"
+  imageAlt="The demo board: every hosted site with its live version, CI and open pull requests"
+  demo="https://mlrcbsousa.github.io/42-pipeline/"
+  demoLabel="Open the board"
+  github="https://github.com/mlrcbsousa/42-pipeline"
+/>
+
+<Spec items={[["runs on", "Claude Code, cloud or desktop"], ["repos so far", "9 with sites"], ["output", "docs, demo, CI, PRs"], ["memory", "learnings + updates feed"]]} />
+
+## Quick start
+
+Point an agent at a project repo and this file:
+
+```text
+Read and follow orchestrator.md from the pipeline repo for this repository.
+```
+
+From a cloud session that only sees the project repo, fetch it instead:
+
+```text
+Fetch and follow https://raw.githubusercontent.com/mlrcbsousa/42-pipeline/main/orchestrator.md
+```
+
+The run audits the repo, opens a draft PR, works through the tasks it needs, merges what is low impact
+once checks pass, and ends with a learnings PR back to this repo.
+
+## What's inside
+
+<Cards>
+  <Card title="How a run works" href="./loop">
+    The orchestrator, the order of tasks, what merges on its own and what waits for a person.
+  </Card>
+  <Card title="The standard" href="./standard">
+    What every repo has after a run: build, tests, docs, demo, previews, phone checks.
+  </Card>
+  <Card title="Tasks" href="./tasks">
+    The ten task prompts, from audit to extend.
+  </Card>
+  <Card title="Demo board" href="./board">
+    Live version, CI and open PRs of every site, from any git host, plus the updates feed.
+  </Card>
+  <Card title="Templates and libraries" href="./templates">
+    The docs site template, the graphics build image and the shared libraries.
+  </Card>
+  <Card title="Decisions" href="./decisions">
+    Why it works this way: one record per decision.
+  </Card>
+</Cards>
