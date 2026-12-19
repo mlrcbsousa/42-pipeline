@@ -12,6 +12,7 @@ test("rate-limited GitHub: sites still count as up, banner shows the reset", asy
   page.on("request", (r) => {
     if (r.url().startsWith("https://api.github.com/")) calls++;
   });
+  await page.addInitScript(() => localStorage.setItem("board.view", "full"));
   await mockHosts(page, { githubLimited: true });
   await page.goto("./");
 

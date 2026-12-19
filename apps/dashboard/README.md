@@ -20,6 +20,12 @@ Live: <https://mlrcbsousa.github.io/42-pipeline/> (after Pages is enabled for th
 Default repos come from `context/project-registry.yaml` at build time: every project with a
 `demo_url` or `docs_url`. Add one there and the next deploy shows it.
 
+## Layout
+
+The board opens **compact**: one line per repo with its site state, CI and open PR count. Tap a row to
+expand it (it stays open after a reload). **Compact / Full** switches every row and is remembered in
+this browser; `?view=compact` or `?view=full` sets it from a link.
+
 ## Updates feed
 
 The **Updates** tab (`#updates`) is a product-update changelog of every pipeline iteration: what

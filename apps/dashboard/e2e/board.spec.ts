@@ -11,6 +11,7 @@ test.beforeEach(async ({ page }) => {
   // With a GitHub token the board loads everything (reviews, comments, deploys); limit.spec.ts covers no token.
   await page.addInitScript(() => {
     if (!localStorage.getItem("board.tokens.v1")) localStorage.setItem("board.tokens.v1", JSON.stringify({ "https://github.com": "ghp_test" }));
+    if (!localStorage.getItem("board.view")) localStorage.setItem("board.view", "full"); // compact.spec.ts covers the default
   });
   await mockHosts(page, { gitlab: true, forgejo: true });
 });

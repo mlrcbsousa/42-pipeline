@@ -3,7 +3,10 @@ import { mockHosts } from "./mock";
 
 // Phone checks (harness mobile rule): no sideways scroll, form fields at 16px+
 // so iOS does not zoom on focus, rows stack into readable lines.
-test.beforeEach(async ({ page }) => mockHosts(page));
+test.beforeEach(async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("board.view", "full")); // full rows; compact.spec.ts checks compact on phones
+  await mockHosts(page);
+});
 
 test("board fits a phone without sideways scroll @mobile", async ({ page }) => {
   await page.goto("./");
