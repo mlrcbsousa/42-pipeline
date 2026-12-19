@@ -1,7 +1,7 @@
 // Demo sites board: every hosted docs/demo site with the version it serves,
 // the default branch's CI, the Pages deploy and the open pull/merge requests,
 // for repos on GitHub, GitLab and Forgejo/Gitea (public, private, self-hosted).
-import { detectProvider, HttpError, loadRepo, parseRepoUrl, summarize } from "./providers";
+import { apiOrigin, detectProvider, HttpError, limitKey, loadRepo, parseRepoUrl, quota, summarize, whoami, type Who } from "./providers";
 import { makeRepo, siteUrl, store } from "./store";
 import type { Change, Ci, Live, Provider, Repo, Result, Stamp } from "./types";
 import { renderUpdates } from "./updates";
@@ -33,6 +33,52 @@ const results = new Map<string, Result>(Object.entries(store.cache()));
 const loading = new Set<string>();
 let filter: "all" | "attention" = "all";
 let view: "compact" | "full" = "compact";
+let query = "";
+/** Token check per host origin: who it belongs to, or why it failed. */
+const auth = new Map<string, Who>();
+
+const nameOf = (repo: Repo) => repo.name ?? repo.path.split("/").pop()!;
+const matches = (repo: Repo) => {
+  if (!query) return true;
+  const hay = `${nameOf(repo)} ${repo.path} ${new URL(repo.origin).host}`.toLowerCase();
+  return query.toLowerCase().split(/\s+/).every((w) => hay.includes(w));
+};
+const shown = (repo: Repo) => matches(repo) && (filter === "all" || needsAttention(results.get(repo.id)));
+const hosts = () => [...new Set(store.repos(SEEDS).map((r) => r.origin))];
+const providerOf = (origin: string) => store.repos(SEEDS).find((r) => r.origin === origin)!.provider;
+const hostLabel = (origin: string) => (origin === "https://github.com" ? "GitHub" : origin === "https://gitlab.com" ? "GitLab" : new URL(origin).host);
+const num = (n: number) => n.toLocaleString("en-US");
+
+/** Ask each host with a token who it belongs to. Runs on load and whenever tokens change. */
+async function checkTokens() {
+  const tokens = store.tokens();
+  auth.clear();
+  await Promise.all(
+    hosts()
+      .filter((h) => tokens[h])
+      .map(async (h) => auth.set(h, await whoami(providerOf(h), h, tokens[h]))),
+  );
+  renderSummary();
+  if ($<HTMLDialogElement>("#settings").open) renderTokens();
+}
+
+/** Quota for a host as the board uses it now: with its token if it has one. */
+function quotaFor(origin: string) {
+  const token = store.tokens()[origin];
+  const key = limitKey(apiOrigin({ provider: providerOf(origin), origin }), token);
+  return quota.get(key) ?? auth.get(origin)?.quota;
+}
+
+function authText(origin: string): { tone: string; text: string } {
+  const token = store.tokens()[origin];
+  const q = quotaFor(origin);
+  const left = q ? ` · ${num(q.remaining)}/${num(q.limit)} left` : "";
+  if (!token) return { tone: "muted", text: `${hostLabel(origin)}: no token${left}` };
+  const who = auth.get(origin);
+  if (!who) return { tone: "muted", text: `${hostLabel(origin)}: checking token…` };
+  if (who.error?.startsWith("token rejected")) return { tone: "bad", text: `${hostLabel(origin)}: ${who.error}` };
+  return { tone: "ok", text: `${hostLabel(origin)}: token${who.login ? ` of ${who.login}` : ""}${left}` };
+}
 
 async function fetchStamp(url?: string): Promise<Live> {
   if (!url) return { kind: "none" };
@@ -133,6 +179,27 @@ function changeRow(c: Change, p: Provider): string {
   </li>`;
 }
 
+const BOOK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2.5 3c2-.8 3.8-.6 5.5.6v9.6c-1.7-1.2-3.5-1.4-5.5-.6zM13.5 3c-2-.8-3.8-.6-5.5.6v9.6c1.7-1.2 3.5-1.4 5.5-.6z"/></svg>';
+const PLAY = '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="2.5" width="13" height="11" rx="1.5"/><path d="M6.5 5.6v4.8l4-2.4z"/></svg>';
+/** Docs and demo as icon buttons, the same on compact and expanded rows. */
+function quick(repo: Repo): string {
+  const name = nameOf(repo);
+  const a = (url: string | undefined, label: string, title: string, icon: string) =>
+    url ? `<a class="quick" href="${esc(safeUrl(url))}" target="_blank" rel="noopener" aria-label="${label}" title="${esc(title)}">${icon}</a>` : `<span class="quick" aria-hidden="true"></span>`;
+  return `<span class="quicks">${a(repo.docsUrl, "Docs", `Docs of ${name}`, BOOK)}${a(repo.demoUrl, "Demo", `Demo of ${name}`, PLAY)}</span>`;
+}
+
+/** One circle for a repo's overall state: worst of site, CI on the default branch and the last deploy. */
+function overall(r?: Result): Ci {
+  if (!r) return "none";
+  const site = siteStatus(r).tone;
+  const ci = summarize(r.state?.headCi ?? []);
+  if (r.error || site === "bad" || ci === "failure" || r.state?.deploy?.state === "failure") return "failure";
+  if (site === "warn" || ci === "pending") return "pending";
+  if (site === "ok" || site === "up") return "success";
+  return ci === "success" ? "success" : "none";
+}
+
 /** One line per repo: name, site state, CI, PR count. Tap to expand. */
 function compactHtml(repo: Repo): string {
   const r = results.get(repo.id);
@@ -141,13 +208,13 @@ function compactHtml(repo: Repo): string {
   const name = repo.name ?? repo.path.split("/").pop();
   const ci = s ? summarize(s.headCi) : "none";
   const prs = s?.changes.length ?? 0;
-  return `<button class="line" data-act="expand" aria-expanded="false" aria-label="${esc(name)}: ${esc(site.label)}, ${prs} open PRs. Expand">
+  return `<div class="lines"><button class="line" data-act="expand" aria-expanded="false" aria-label="${esc(name)}: ${esc(site.label)}, ${prs} open PRs. Expand">
       <span class="chev" aria-hidden="true">›</span>
       <h2>${esc(name)}</h2>
       <span class="site tone-${site.tone}"><b>${esc(site.label)}</b></span>
       <span class="ci-one">${s ? dot(ci) : ""}</span>
       <span class="prs mono">${r?.error ? `<span class="tone-bad">error</span>` : prs ? `${prs} PR${prs === 1 ? "" : "s"}` : ""}</span>
-    </button>`;
+    </button>${quick(repo)}</div>`;
 }
 
 function repoHtml(repo: Repo): string {
@@ -161,9 +228,7 @@ function repoHtml(repo: Repo): string {
   const deploy = s?.deploy
     ? `<span class="pill" title="Pages deploy of ${short(s.deploy.sha)}">${dot(s.deploy.state)}<span class="mono">Pages ${short(s.deploy.sha)}</span></span>`
     : "";
-  const links = [repo.docsUrl && `<a href="${esc(safeUrl(repo.docsUrl))}" target="_blank" rel="noopener">Docs</a>`, repo.demoUrl && `<a href="${esc(safeUrl(repo.demoUrl))}" target="_blank" rel="noopener">Demo</a>`]
-    .filter(Boolean)
-    .join("");
+  const links = quick(repo);
   const body = r?.limitedUntil && !s
     ? `<p class="faint">CI and PRs paused: ${esc(hostName(repo))} limit resets at ${esc(clock(r.limitedUntil))}.</p>`
     : r?.error
@@ -200,7 +265,7 @@ function renderRepo(repo: Repo) {
   el.innerHTML = repoHtml(repo);
   el.classList.toggle("compact", view === "compact" && !store.open().has(repo.id));
   el.toggleAttribute("aria-busy", loading.has(repo.id));
-  el.hidden = filter === "attention" && !needsAttention(results.get(repo.id));
+  el.hidden = !shown(repo);
 }
 
 function renderAll() {
@@ -230,13 +295,40 @@ function renderSummary() {
     `<span><b>${prs}</b> open PRs</span>`,
   ].join("");
   $("#attention-count").textContent = String(attention);
+  $("#auth").innerHTML = hosts()
+    .filter((h) => store.tokens()[h] || providerOf(h) === "github")
+    .map((h) => {
+      const a = authText(h);
+      return `<button type="button" class="auth tone-${a.tone}" data-settings>${a.tone === "ok" ? "🔑 " : ""}${esc(a.text)}</button>`;
+    })
+    .join("");
+  $("#dots").innerHTML = repos
+    .map((repo, i) => {
+      const o = overall(rs[i]);
+      const label = `${nameOf(repo)}: ${siteStatus(rs[i]).label}, CI ${rs[i]?.state ? summarize(rs[i]!.state!.headCi) : "unknown"}`;
+      return `<button type="button" class="dotbtn" data-jump="${esc(repo.id)}" aria-label="${esc(label)}" title="${esc(label)}">${dot(o)}</button>`;
+    })
+    .join("");
+  const visible = store.repos(SEEDS).filter(shown);
+  const open = store.open();
+  const allOpen = visible.length > 0 && visible.every((r) => open.has(r.id));
+  $("#expand-all").hidden = view !== "compact";
+  $("#expand-all").textContent = allOpen ? "Collapse all" : "Expand all";
+  $("#expand-all").dataset.all = allOpen ? "open" : "closed";
+  $("#no-match").hidden = !(store.repos(SEEDS).length && !visible.length);
 
   // One banner per rate-limited host, with when it resets and a way to add a token.
   const limited = new Map<string, number>();
-  for (const r of rs) if (r?.limitedUntil && r.limitedUntil > Date.now()) limited.set(hostName(r.repo), r.limitedUntil);
+  for (const r of rs) if (r?.limitedUntil && r.limitedUntil > Date.now()) limited.set(r.repo.origin, r.limitedUntil);
+  const tokens = store.tokens();
   $("#limit").hidden = !limited.size;
+  $("#limit-token").hidden = [...limited.keys()].every((h) => tokens[h]);
   $("#limit-text").textContent = [...limited]
-    .map(([h, t]) => `${h} allows 60 lookups an hour without a token. CI and PRs are paused until ${clock(t)}; sites are still checked.`)
+    .map(([h, t]) =>
+      tokens[h]
+        ? `${hostLabel(h)}: your token's hourly limit is used up. CI and PRs are paused until ${clock(t)}; sites are still checked.`
+        : `${hostLabel(h)} allows 60 lookups an hour without a token. CI and PRs are paused until ${clock(t)}; sites are still checked.`,
+    )
     .join(" ");
 }
 
@@ -287,12 +379,12 @@ async function submitAdd(e: SubmitEvent) {
 
 function renderTokens() {
   const tokens = store.tokens();
-  const hosts = [...new Set(store.repos(SEEDS).map((r) => r.origin))];
-  $("#tokens").innerHTML = hosts
+  $("#tokens").innerHTML = hosts()
     .map(
       (h) => `<li><span class="mono">${esc(new URL(h).host)}</span>
       <input type="password" autocomplete="off" spellcheck="false" aria-label="Token for ${esc(new URL(h).host)}" data-origin="${esc(h)}" placeholder="${tokens[h] ? "saved: ••••" + esc(tokens[h].slice(-4)) : "no token"}">
-      ${tokens[h] ? `<button type="button" class="ghost" data-forget="${esc(h)}">Forget</button>` : ""}</li>`,
+      ${tokens[h] ? `<button type="button" class="ghost" data-forget="${esc(h)}">Forget</button>` : ""}
+      <span class="who tone-${authText(h).tone}" data-who="${esc(h)}">${esc(authText(h).text)}</span></li>`,
     )
     .join("");
 }
@@ -322,6 +414,48 @@ function init() {
   $("#add-open").addEventListener("click", () => openAdd());
   $("#settings-open").addEventListener("click", openSettings);
   $("#limit-token").addEventListener("click", openSettings);
+  // Status circles: one per repo; tapping one opens that repo and scrolls to it.
+  $("#dots").addEventListener("click", (e) => {
+    const id = (e.target as HTMLElement).closest<HTMLElement>("[data-jump]")?.dataset.jump;
+    if (!id) return;
+    if (view === "compact" && !store.open().has(id)) store.toggleOpen(id);
+    query = "";
+    $<HTMLInputElement>("#q").value = "";
+    if (filter !== "all") $<HTMLButtonElement>('[data-filter="all"]').click();
+    renderAll();
+    document.getElementById(`r-${id}`)?.scrollIntoView({ block: "start", behavior: "smooth" });
+  });
+  $("#auth").addEventListener("click", (e) => {
+    if ((e.target as HTMLElement).closest("[data-settings]")) openSettings();
+  });
+  $("#expand-all").addEventListener("click", () => {
+    const ids = store.repos(SEEDS).filter(shown).map((r) => r.id);
+    store.setOpen(ids, $("#expand-all").dataset.all !== "open");
+    renderAll();
+  });
+  const q0 = new URLSearchParams(location.search).get("q");
+  const qEl = $<HTMLInputElement>("#q");
+  if (q0) qEl.value = query = q0;
+  qEl.addEventListener("input", () => {
+    query = qEl.value.trim();
+    const u = new URL(location.href);
+    if (query) u.searchParams.set("q", query);
+    else u.searchParams.delete("q");
+    history.replaceState(null, "", u);
+    renderAll();
+  });
+  // "/" jumps to the filter, Escape clears it.
+  document.addEventListener("keydown", (e) => {
+    const t = e.target as HTMLElement;
+    if (e.key === "/" && !/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && !document.querySelector("dialog[open]")) {
+      e.preventDefault();
+      qEl.focus();
+    }
+    if (e.key === "Escape" && t === qEl && qEl.value) {
+      qEl.value = "";
+      qEl.dispatchEvent(new Event("input"));
+    }
+  });
   $<HTMLFormElement>("#add-form").addEventListener("submit", (e) => void submitAdd(e));
   for (const d of document.querySelectorAll<HTMLDialogElement>("dialog"))
     d.addEventListener("click", (e) => {
@@ -358,13 +492,21 @@ function init() {
     const h = (e.target as HTMLElement).closest<HTMLElement>("[data-forget]")?.dataset.forget;
     if (h) {
       store.setToken(h, "");
+      auth.delete(h);
       renderTokens();
+      void checkTokens().then(() => refreshAll());
     }
   });
   $("#save-tokens").addEventListener("click", () => {
     for (const i of document.querySelectorAll<HTMLInputElement>("#tokens input[data-origin]")) if (i.value.trim()) store.setToken(i.dataset.origin!, i.value.trim());
+    // Results that were rate limited without a token are stale now: drop the flag so the banner goes.
+    const tokens = store.tokens();
+    for (const r of results.values()) if (r.limitedUntil && tokens[r.repo.origin]) delete r.limitedUntil;
+    auth.clear();
     renderTokens();
-    $("#settings-msg").textContent = "Tokens saved in this browser. Refreshing…";
+    renderSummary();
+    $("#settings-msg").textContent = "Tokens saved in this browser. Checking them and refreshing…";
+    void checkTokens();
     void refreshAll();
   });
   $("#import").addEventListener("click", () => {
@@ -424,6 +566,7 @@ function init() {
   route();
 
   renderAll();
+  void checkTokens();
   void refreshAll();
   setInterval(() => {
     if (document.visibilityState === "visible") void refreshAll();

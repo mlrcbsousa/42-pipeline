@@ -26,6 +26,12 @@ The board opens **compact**: one line per repo with its site state, CI and open 
 expand it (it stays open after a reload). **Compact / Full** switches every row and is remembered in
 this browser; `?view=compact` or `?view=full` sets it from a link.
 
+- Every row, compact or expanded, has **Docs** and **Demo** icon buttons.
+- The circles under the summary are one per repo (worst of site, CI and deploy); tap one to open
+  that repo.
+- **Expand all / Collapse all** acts on the rows the filter shows. The **Filter** box (`/` to focus,
+  Escape to clear, `?q=` in a link) matches name, path and host.
+
 ## Updates feed
 
 The **Updates** tab (`#updates`) is a product-update changelog of every pipeline iteration: what
@@ -47,6 +53,9 @@ version, and a token for private repos.
   Use read-only tokens: GitHub fine-grained with Contents, Pull requests, Checks, Deployments,
   Metadata read; GitLab `read_api`; Forgejo/Gitea `read:repository`.
 - GitHub without a token allows 60 requests an hour, about five repos. Add a token.
+- The line under the summary says which token is in use, whose it is and the requests left
+  (`GitHub: token of <login> · 4,987/5,000 left`), or that a token was rejected. A token has its
+  own quota, so saving one lifts a token-less rate limit at once, without a reload.
 - Moving devices: **Tokens & sync** exports your repos as JSON (no tokens) to paste elsewhere.
 - Deep link: `?add=<repo url>&demo=<site url>&docs=<site url>` opens the form filled in.
 
