@@ -32,6 +32,7 @@ projects:
     status: done
     default_branch: master
     web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/libft/
     demo_url: https://mlrcbsousa.github.io/libft/demo/
 
   - slug: ft_printf
@@ -47,6 +48,7 @@ projects:
     status: done
     default_branch: master
     web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/ft_printf/
     demo_url: https://mlrcbsousa.github.io/ft_printf/demo/
     libft: 2.0.1
 
@@ -86,6 +88,7 @@ projects:
     order: 5
     status: done
     web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/minitalk/
     demo_url: https://mlrcbsousa.github.io/minitalk/demo/
     libft: 2.0.1
 
@@ -101,6 +104,7 @@ projects:
     order: 6
     status: done
     web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/push_swap/
     demo_url: https://mlrcbsousa.github.io/push_swap/demo/
     libft: 2.0.1
 
@@ -149,6 +153,7 @@ projects:
     order: 9
     status: done
     web_demo: web/
+    docs_url: https://mlrcbsousa.github.io/minishell/
     demo_url: https://mlrcbsousa.github.io/minishell/demo/
     libft: 2.0.1
 

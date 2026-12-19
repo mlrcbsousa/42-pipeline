@@ -12,6 +12,15 @@ const REGISTRY = process.env.REGISTRY ?? "../../context/project-registry.yaml";
 
 // Default repos: every registry project with a hosted demo or docs site.
 const { projects } = parse(readFileSync(REGISTRY, "utf8"));
+// A project the pipeline has run on must say where it is hosted, or it is missing
+// from the board. Runs set these in Step 4 of orchestrator.md.
+const PIPED = ["done", "docs-done", "blog-done", "extended", "complete"];
+const missing = projects.filter((p) => p.repo && (PIPED.includes(p.status) || p.web_demo) && !(p.demo_url || p.docs_url));
+if (missing.length)
+  throw new Error(`registry: ${missing.map((p) => p.slug).join(", ")} ran through the pipeline but have no demo_url or docs_url (orchestrator.md Step 4)`);
+const noDemo = projects.filter((p) => p.web_demo && !p.demo_url);
+if (noDemo.length) throw new Error(`registry: ${noDemo.map((p) => p.slug).join(", ")} have web_demo but no demo_url`);
+
 const seeds = projects
   .filter((p) => p.repo && (p.demo_url || p.docs_url) && !["skip", "archive", "archived"].includes(p.status))
   .sort((a, b) => (a.order ?? 99) - (b.order ?? 99))
@@ -80,6 +89,7 @@ const html = readFileSync("index.template.html", "utf8")
   .replaceAll("__SHA__", sha)
   .replace("/*__APP__*/", () => js);
 writeFileSync("dist/index.html", html);
+writeFileSync("dist/seeds.json", JSON.stringify(seeds, null, 2) + "\n");
 writeFileSync("dist/version.json", JSON.stringify(stamp, null, 2) + "\n");
 writeFileSync(
   "dist/manifest.webmanifest",
