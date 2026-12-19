@@ -97,6 +97,20 @@
   .limit span { flex: 1 1 240px; }
 
   .repo { border-bottom: 1px solid var(--border); padding: 16px 0 12px; }
+  .repo.compact { padding: 0; }
+  .line { display: grid; grid-template-columns: 16px minmax(0, 1fr) auto 20px auto; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 6px 2px; border: 0; border-radius: 0; text-align: left; background: transparent; }
+  .line:hover { background: var(--muted); border: 0; }
+  .line h2 { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .line .chev { color: var(--faint); font-size: 18px; line-height: 1; }
+  .line .site { justify-self: end; }
+  .line .prs { min-width: 44px; text-align: right; color: var(--muted-fg); }
+  .line .ci-one { display: flex; }
+  .line .tone-bad { font-size: 13px; }
+  .collapse { min-height: 32px; min-width: 32px; font-size: 16px; }
+  .seg { display: inline-flex; }
+  .seg button { border-radius: 0; }
+  .seg button:first-child { border-radius: 6px 0 0 6px; }
+  .seg button:last-child { border-radius: 0 6px 6px 0; margin-left: -1px; }
   .repo[aria-busy] header h2::after { content: " ·"; color: var(--accent); animation: blink 1s infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   .repo header { display: grid; grid-template-columns: minmax(160px, 1fr) auto auto; gap: 6px 16px; align-items: center; }
@@ -224,6 +238,7 @@
     <div class="bar">
       <button data-filter="all" aria-pressed="true">All</button>
       <button data-filter="attention" aria-pressed="false">Needs attention<span class="count" id="attention-count">0</span></button>
+      <span class="seg" role="group" aria-label="Layout"><button data-view="compact" aria-pressed="true">Compact</button><button data-view="full" aria-pressed="false">Full</button></span>
       <span class="spacer"></span>
       <span id="updated" class="mono faint"></span>
       <button id="refresh" aria-label="Refresh all">↻ Refresh</button>

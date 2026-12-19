@@ -3,7 +3,7 @@
 // sent anywhere except the host each token belongs to.
 import type { Provider, Repo, Result } from "./types";
 
-const K = { repos: "board.repos.v1", hidden: "board.hidden.v1", tokens: "board.tokens.v1", cache: "board.cache.v1", theme: "board.theme" };
+const K = { repos: "board.repos.v1", hidden: "board.hidden.v1", tokens: "board.tokens.v1", cache: "board.cache.v1", theme: "board.theme", view: "board.view", open: "board.open.v1" };
 
 const read = <T>(key: string, fallback: T): T => {
   try {
@@ -30,6 +30,19 @@ export const store = {
   tokens: () => read<Record<string, string>>(K.tokens, {}),
   cache: () => read<Record<string, Result>>(K.cache, {}),
   theme: () => localStorage.getItem(K.theme) as "light" | "dark" | null,
+  view: (): "compact" | "full" => (localStorage.getItem(K.view) === "full" ? "full" : "compact"),
+  setView(v: "compact" | "full") {
+    localStorage.setItem(K.view, v);
+  },
+  /** Repos expanded in the compact view. */
+  open: () => new Set(read<string[]>(K.open, [])),
+  toggleOpen(id: string): boolean {
+    const s = this.open();
+    const now = !s.delete(id);
+    if (now) s.add(id);
+    write(K.open, [...s]);
+    return now;
+  },
 
   /** Seeds (minus hidden) followed by added repos; an added repo overrides a seed with the same id. */
   repos(seeds: Repo[]): Repo[] {

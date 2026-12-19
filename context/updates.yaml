@@ -16,6 +16,20 @@
 # No school names in title, summary or shipped text (ADR 0011).
 
 updates:
+  - id: 2026-12-19-board-compact
+    date: 2026-12-19T01:00:00Z
+    repos: [mlrcbsousa/42-pipeline]
+    kind: pipeline
+    title: Compact board - one line per repo
+    summary: The board now opens compact, one line per repo with its site state, CI and PR count. Tap a row for the details; the layout is remembered and can be set with ?view=.
+    shipped:
+      - Compact layout by default, with a Compact / Full toggle remembered in the browser
+      - Tap a row to expand it; expanded rows stay open after a reload
+      - ?view=compact or ?view=full in the URL
+    proposed: []
+    learnings:
+      - Aria labels that contain a common word (Show) collide with getByLabel in other tests; keep labels specific
+    prs: [42-pipeline#25]
   - id: 2026-12-19-pipeline-on-itself
     date: 2026-12-19T00:45:00Z
     repos: [mlrcbsousa/42-pipeline]

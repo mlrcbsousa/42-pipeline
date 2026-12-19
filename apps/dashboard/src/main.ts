@@ -32,6 +32,7 @@ export function age(iso?: string, now = Date.now()): string {
 const results = new Map<string, Result>(Object.entries(store.cache()));
 const loading = new Set<string>();
 let filter: "all" | "attention" = "all";
+let view: "compact" | "full" = "compact";
 
 async function fetchStamp(url?: string): Promise<Live> {
   if (!url) return { kind: "none" };
@@ -132,7 +133,25 @@ function changeRow(c: Change, p: Provider): string {
   </li>`;
 }
 
+/** One line per repo: name, site state, CI, PR count. Tap to expand. */
+function compactHtml(repo: Repo): string {
+  const r = results.get(repo.id);
+  const s = r?.state;
+  const site = siteStatus(r);
+  const name = repo.name ?? repo.path.split("/").pop();
+  const ci = s ? summarize(s.headCi) : "none";
+  const prs = s?.changes.length ?? 0;
+  return `<button class="line" data-act="expand" aria-expanded="false" aria-label="${esc(name)}: ${esc(site.label)}, ${prs} open PRs. Expand">
+      <span class="chev" aria-hidden="true">›</span>
+      <h2>${esc(name)}</h2>
+      <span class="site tone-${site.tone}"><b>${esc(site.label)}</b></span>
+      <span class="ci-one">${s ? dot(ci) : ""}</span>
+      <span class="prs mono">${r?.error ? `<span class="tone-bad">error</span>` : prs ? `${prs} PR${prs === 1 ? "" : "s"}` : ""}</span>
+    </button>`;
+}
+
 function repoHtml(repo: Repo): string {
+  if (view === "compact" && !store.open().has(repo.id)) return compactHtml(repo);
   const r = results.get(repo.id);
   const s = r?.state;
   const site = siteStatus(r);
@@ -156,6 +175,7 @@ function repoHtml(repo: Repo): string {
         : `<p class="faint">No open ${repo.provider === "gitlab" ? "merge" : "pull"} requests</p>`;
   return `<header>
       <div class="id">
+        ${view === "compact" ? `<button class="ghost icon collapse" data-act="expand" aria-expanded="true" aria-label="Collapse ${esc(name)}">⌄</button>` : ""}
         <h2><a href="${esc(safeUrl(web))}" target="_blank" rel="noopener">${esc(name)}</a></h2>
         <span class="mono faint">${esc(PROVIDER[repo.provider])}${repo.origin === "https://github.com" || repo.origin === "https://gitlab.com" ? "" : ` · ${esc(new URL(repo.origin).host)}`}${s?.private ? " · private" : ""}</span>
       </div>
@@ -178,6 +198,7 @@ function renderRepo(repo: Repo) {
     $("#repos").append(el);
   }
   el.innerHTML = repoHtml(repo);
+  el.classList.toggle("compact", view === "compact" && !store.open().has(repo.id));
   el.toggleAttribute("aria-busy", loading.has(repo.id));
   el.hidden = filter === "attention" && !needsAttention(results.get(repo.id));
 }
@@ -320,6 +341,11 @@ function init() {
     const id = btn.closest<HTMLElement>(".repo")!.dataset.id!;
     const repo = store.repos(SEEDS).find((r) => r.id === id);
     if (!repo) return;
+    if (btn.dataset.act === "expand") {
+      store.toggleOpen(repo.id);
+      renderRepo(repo);
+      document.getElementById(`r-${repo.id}`)?.querySelector<HTMLButtonElement>("[data-act=expand]")?.focus();
+    }
     if (btn.dataset.act === "refresh") void refresh(repo);
     if (btn.dataset.act === "remove") {
       store.remove(repo);
@@ -365,6 +391,21 @@ function init() {
   // Deep link: ?add=<repo url>&demo=<site url>&docs=<site url> opens the add form filled in.
   const q = new URLSearchParams(location.search);
   if (q.get("add")) openAdd({ url: q.get("add")!, demo: siteUrl(q.get("demo") ?? undefined), docs: siteUrl(q.get("docs") ?? undefined) });
+
+  // Compact (one line per repo, default) or full; ?view=compact|full sets it and is remembered.
+  const setView = (v: typeof view) => {
+    view = v;
+    store.setView(v);
+    for (const b of document.querySelectorAll("[data-view]")) b.setAttribute("aria-pressed", String((b as HTMLElement).dataset.view === v));
+    renderAll();
+  };
+  const qv = new URLSearchParams(location.search).get("view");
+  view = qv === "full" || qv === "compact" ? qv : store.view();
+  store.setView(view);
+  for (const b of document.querySelectorAll<HTMLButtonElement>("[data-view]")) {
+    b.setAttribute("aria-pressed", String(b.dataset.view === view));
+    b.addEventListener("click", () => setView(b.dataset.view as typeof view));
+  }
 
   // Views: #updates (or a #u-<id> entry link) shows the feed, anything else the status board.
   const route = () => {
