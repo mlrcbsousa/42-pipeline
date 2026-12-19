@@ -113,6 +113,14 @@ and the lesson is folded into the task files it affects.
 - **clang 18 on ubuntu-24.04 picks GCC 14's libstdc++**, and in `-std=c++98` UBSan stops inside `std::vector::insert(pos, first, last)` ("unreachable program point"): the reference `std` build fails, not yours. Use `ubuntu-latest` (26.04) for C++98 sanitizer jobs, and print the reference build's stderr too when outputs differ.
 - **Playwright `getByRole(name)` is a substring match**: "Erase" also hits a preset called "erase the root". Pass `exact: true` for toolbar buttons. Specs are ESM: use `fileURLToPath(new URL(..., import.meta.url))`, not `__dirname`.
 
+## Infrastructure repos (Inception and after)
+
+- **Test the running system in CI, not just the files.** GitHub's runner has Docker and full network: `make` the whole stack on a fresh `.env` with random passwords, then a shell checker (`tests/stack.sh`) asserts what a reviewer would: own images and entrypoints, only the intended port published, TLS versions with the certificate verified against the local CA (never `curl -k`), users, database access, restart after `kill -9` of the main process, data surviving `down && up`. The cloud sandbox cannot reach package mirrors (Alpine CDN is blocked), so iterate on CI with a draft PR.
+- **The checker finds real bugs.** Inception: MariaDB's anonymous `''@'localhost'` user (left by `mysql_install_db`) shadowed `'user'@'%'` for local logins; `set -x` in an entrypoint printed passwords into `docker logs`; `make clean` removed every container and image on the machine. Grep entrypoints for `set -x`, and Makefiles for unscoped `docker rm $(docker ps -qa)`.
+- **Use `<name>.localhost` for local domains**: it resolves to loopback without editing `/etc/hosts`, and `curl --resolve` covers CI. Replace school domains in configs this way.
+- **A demo for config-heavy repos is an explorer of the real files**: bundle the repo's Dockerfiles, scripts and configs at build time; scenarios are steps that each reference a line by text (`{ file, find }`); the build and Playwright fail when a referenced line disappears, so the explanation cannot drift from the code.
+- **Plain HTTP to nginx's TLS port answers `400`**, it is not "refused": test for the status code.
+
 ## Process
 
 - Run the whole pipeline (01–08) in one PR per repo; a partial PR (only the demo) leaves the repo half-standard.

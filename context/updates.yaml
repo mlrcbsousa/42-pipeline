@@ -16,6 +16,22 @@
 # No school names in title, summary or shipped text (ADR 0011).
 
 updates:
+  - id: 2026-12-19-container-stack
+    date: 2026-12-19T02:50:00Z
+    repos: [mlrcbsousa/Inception]
+    kind: standard
+    title: WordPress in three containers, tested end to end
+    summary: The compose stack (nginx with TLS, php-fpm, MariaDB) now builds and runs in CI on every push, with a checker for ports, TLS, users, the database, restarts and persistence, plus docs and an explorer that steps through a request with the config line behind each hop.
+    shipped:
+      - Stack test in CI, green on GitHub's runner
+      - Fixed an anonymous database user, passwords printed to logs, and a clean target that wiped every container on the machine
+      - Docs site and stack explorer with shareable steps
+    proposed:
+      - Rename the repo with the morning rename script
+      - Bonus services (Redis cache, FTP, Adminer, a static site) as extra compose profiles
+    learnings:
+      - Infrastructure repos section (context/learnings.md)
+    prs: [Inception#5]
   - id: 2026-12-19-containers
     date: 2026-12-19T02:00:00Z
     repos: [mlrcbsousa/ft_containers]
